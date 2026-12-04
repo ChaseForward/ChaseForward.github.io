@@ -1,0 +1,6 @@
+# 同步模块依赖
+pyyaml>=6.0
+requests>=2.28
+markdown>=3.4
+python-frontmatter>=1.0
+playwright>=1.40  # 知乎/小红书浏览器自动化（可选）

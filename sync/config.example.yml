@@ -1,0 +1,31 @@
+# ============================================
+# 多平台同步 - 配置文件
+# 复制为 config.yml 并填入你的凭证
+# ============================================
+
+# 百家号 API 配置
+# 获取方式: https://baijiahao.baidu.com/ → 开发者中心
+baijiahao:
+  enabled: false          # 设为 true 启用
+  app_id: ""              # 你的 App ID
+  app_token: ""           # 你的 App Token
+
+# 微信公众号 API 配置
+# 获取方式: https://mp.weixin.qq.com/ → 开发 → 基本配置
+# 注意: 需要认证过的公众号
+wechat:
+  enabled: false          # 设为 true 启用
+  appid: ""               # 你的 AppID
+  appsecret: ""           # 你的 AppSecret
+
+# 知乎配置（浏览器自动化）
+# 需要手动登录后导出 cookies
+zhihu:
+  enabled: false
+  cookies_file: ""        # cookies.json 文件路径
+
+# 小红书配置（浏览器自动化）
+# 需要手动登录后导出 cookies
+xiaohongshu:
+  enabled: false
+  cookies_file: ""        # cookies.json 文件路径

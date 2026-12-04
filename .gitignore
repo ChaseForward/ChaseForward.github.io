@@ -1,0 +1,20 @@
+.DS_Store
+Thumbs.db
+db.json
+*.log
+node_modules/
+public/
+.deploy.*/
+_multiconfig.yml
+
+# 本地备份与临时产物（backup/ 里还放着主题原本的 .git，于 2026-12-04 移入）
+backup/
+tools/shots/
+tools/audit-report.json
+
+# 主题目录里遗留的本机备份
+themes/butterfly/_config.yml.bak-*
+
+# 部署缓存目录（内嵌 git 仓库）与浏览器自动化留下的快照
+.deploy_git
+.playwright-cli/

@@ -1,0 +1,750 @@
+/* ============================================================
+   Chase's Workshop · 现代极简博客主题
+   清爽 · 大气 · 阅读优先
+   ============================================================ */
+
+/* ---------- 0. 设计令牌 ---------- */
+:root {
+  --bg: #faf6ee;
+  --bg-soft: #f4eee0;
+  --surface: #fffdf8;
+  --surface-2: #faf6ee;
+  --border: #e6dfd0;
+  --border-soft: #f1eadb;
+  --text: #2d2a24;
+  --text-2: #4a453a;
+  --muted: #665e4d;
+  --accent: #a8552f;
+  --accent-2: #8a4126;
+  --accent-soft: rgba(168, 85, 47, 0.08);
+  --accent-glow: rgba(168, 85, 47, 0.15);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 4px 16px rgba(15, 23, 42, 0.08), 0 12px 32px rgba(15, 23, 42, 0.06);
+  --maxw: 1120px;
+  --contentw: 760px;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', Georgia, serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+}
+
+html[data-theme='dark'] {
+  --bg: #15120d;
+  --bg-soft: #1f1b14;
+  --surface: #241f18;
+  --surface-2: #1d1912;
+  --border: #3a342a;
+  --border-soft: #241f18;
+  --text: #f0eae0;
+  --text-2: #cfc8ba;
+  --muted: #a39a88;
+  --accent: #e09a72;
+  --accent-2: #c97f5c;
+  --accent-soft: rgba(224, 154, 114, 0.12);
+  --accent-glow: rgba(224, 154, 114, 0.2);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- 1. 基础 ---------- */
+html { background: var(--bg); scroll-behavior: smooth; }
+body {
+  background: var(--bg) !important;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body::before, body::after { display: none !important; }
+#mouse-follow { display: none !important; }
+
+/* ---------- 2. 导航栏 ---------- */
+#nav {
+  background: rgba(250, 246, 238, 0.85) !important;
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+html[data-theme='dark'] #nav {
+  background: rgba(21, 18, 13, 0.85) !important;
+}
+#nav.fixed {
+  box-shadow: var(--shadow) !important;
+}
+#nav .site-name, #nav #menus .site-page {
+  color: var(--text) !important;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+#nav #menus .site-page:hover { color: var(--accent) !important; }
+#nav .site-name:hover { color: var(--accent) !important; }
+
+/* ---------- 3. 封面 Hero ---------- */
+#page-header.full_page {
+  background: linear-gradient(135deg, #f6efdf 0%, #faf6ee 50%, #efe9d6 100%) !important;
+  background-size: auto !important;
+  background-repeat: no-repeat !important;
+  position: relative;
+  overflow: hidden;
+  min-height: 420px;
+}
+html[data-theme='dark'] #page-header.full_page {
+  background: linear-gradient(135deg, #1a1712 0%, #241f18 50%, #1a1712 100%) !important;
+}
+.banner-tree { display: none !important; }
+#page-header.full_page #site-info {
+  text-align: left;
+  padding-left: clamp(24px, 8vw, 120px);
+  padding-right: clamp(24px, 8vw, 120px);
+  max-width: 720px;
+  transform: none;
+}
+#page-header.full_page #site-title { display: block !important; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; color: var(--text); margin-bottom: 0.4em; }
+#page-header.full_page #site-subtitle {
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 560px;
+  margin: 0;
+}
+#page-header.full_page #site-subtitle::before, #page-header.full_page #site-subtitle::after { content: none !important; }
+#page-header.full_page #site-info::after { content: none !important; }
+#page-header.full_page #site_social_icons { display: flex !important; gap: 12px; margin-top: 1.5em; }
+#page-header.full_page #site_social_icons a { color: var(--muted); font-size: 1.1rem; transition: color 0.2s, transform 0.2s; }
+#page-header.full_page #site_social_icons a:hover { color: var(--accent); transform: translateY(-2px); }
+#page-header.full_page #scroll-down { bottom: 2em; }
+#page-header.full_page #scroll-down .scroll-down-effects { color: var(--accent); }
+
+/* ---------- 3.5 侧栏日历卡片 ---------- */
+.card-calendar .item-content {
+  padding: 8px 4px;
+}
+.cal-widget {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 10px;
+}
+.cal-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+}
+.cal-nav {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  transition: background 0.2s, transform 0.1s;
+}
+.cal-nav:hover {
+  background: var(--accent-glow);
+}
+.cal-nav:active {
+  transform: scale(0.9);
+}
+.cal-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+.cal-day {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: default;
+  transition: background 0.15s;
+}
+.cal-day.has-post {
+  cursor: pointer;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.cal-day.has-post:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.cal-day.today {
+  outline: 1.5px solid var(--accent);
+  outline-offset: -1.5px;
+}
+.cal-day.active {
+  background: var(--accent);
+  color: #fff;
+}
+.cal-posts {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 12.5px;
+}
+.cal-posts .cal-posts-date {
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.cal-posts a {
+  display: block;
+  padding: 4px 6px;
+  border-radius: 5px;
+  color: var(--text-2);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s;
+}
+.cal-posts a:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.cal-posts.is-empty {
+  display: none;
+}
+.cal-posts .cal-empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 6px 0;
+}
+
+/* ---------- 4. 主容器 ---------- */
+.layout {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+#recent-posts, #post {
+  max-width: var(--contentw);
+  margin: 0 auto;
+}
+
+/* ---------- 5. 首页文章列表 ---------- */
+#recent-posts::before { content: none; }
+#recent-posts .recent-post-items {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+#recent-posts .recent-post-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 32px !important;
+  margin: 0 !important;
+  box-shadow: var(--shadow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  height: auto !important;
+  align-items: stretch;
+  overflow: hidden;
+}
+#recent-posts .recent-post-item:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--accent);
+}
+#recent-posts .recent-post-item::before, #recent-posts .recent-post-item::after { content: none !important; }
+#recent-posts .recent-post-item .recent-post-info {
+  position: static;
+  padding: 0 !important;
+  border-top: none;
+}
+#recent-posts .article-title {
+  font-family: var(--font-sans);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  margin-bottom: 0.5em;
+  transition: color 0.2s;
+}
+#recent-posts .article-title:hover { color: var(--accent); }
+#recent-posts .recent-post-item .content {
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 0.95rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0.6em 0 1em;
+  min-height: auto;
+}
+#recent-posts .post-meta-date,
+#recent-posts .post-meta-categories,
+#recent-posts .article-meta-wrap {
+  font-family: var(--font-sans) !important;
+  font-size: 0.82rem;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+#recent-posts .post-meta-date a, #recent-posts .post-meta-categories a { color: var(--accent); }
+
+/* ---------- 6. 文章页 ---------- */
+#post {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px 48px;
+  box-shadow: var(--shadow);
+  margin-top: 24px;
+}
+#post-info .post-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-bottom: 0.6em;
+}
+#post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 1.2em;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 1.5em;
+  padding-bottom: 1.2em;
+  border-bottom: 1px solid var(--border);
+}
+#post-meta a { color: var(--accent); }
+#article-container {
+  color: var(--text-2);
+  font-size: 1rem;
+  line-height: 1.8;
+}
+#article-container h1 { font-size: 1.6em; font-weight: 700; color: var(--text); margin: 1.6em 0 0.7em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border); }
+#article-container h2 { font-size: 1.35em; font-weight: 700; color: var(--text); margin: 1.5em 0 0.6em; padding-left: 0.7em; border-left: 3px solid var(--accent); }
+#article-container h3 { font-size: 1.15em; font-weight: 600; color: var(--text); margin: 1.3em 0 0.5em; }
+#article-container h4, #article-container h5, #article-container h6 { font-size: 1.05em; font-weight: 600; color: var(--text-2); margin: 1.1em 0 0.4em; }
+#article-container p { margin: 0 0 1.1em; }
+#article-container a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+#article-container a:hover { border-bottom-color: var(--accent); }
+#article-container code { background: var(--bg-soft); color: var(--accent-2); padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.88em; font-family: var(--font-mono); }
+#article-container pre code { background: transparent; color: inherit; padding: 0; }
+#article-container figure.highlight { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-soft); box-shadow: none; }
+#article-container figure.highlight .highlight-tools { background: var(--surface-2); border-bottom: 1px solid var(--border); color: var(--muted); }
+#article-container blockquote { border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 0.8em 1.2em; color: var(--text-2); margin: 1.2em 0; }
+#article-container img { border-radius: var(--radius-sm); max-width: 100%; height: auto; }
+#article-container table { border-collapse: collapse; width: 100%; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border); }
+#article-container th { background: var(--bg-soft); font-weight: 600; }
+#article-container th, #article-container td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+#article-container tr:last-child td { border-bottom: none; }
+
+/* ---------- 7. 侧栏 ---------- */
+#aside-content .card-widget {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow) !important;
+  padding: 20px !important;
+  margin-bottom: 16px !important;
+}
+#aside-content .item-headline {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding-bottom: 0.6em;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.8em;
+}
+#aside-content a { color: var(--text-2); transition: color 0.2s; }
+#aside-content a:hover { color: var(--accent); }
+.aside-drawer-handle { display: none !important; }
+
+/* ---------- 8. 页脚 ---------- */
+#footer {
+  background: transparent !important;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  padding: 32px 0;
+  text-align: center;
+  font-size: 0.85rem;
+}
+#footer::before { display: none !important; }
+#footer a { color: var(--accent); }
+
+/* ---------- 9. 搜索 & 对话框 ---------- */
+#local-search .search-dialog {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+#local-search .search-dialog input { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; }
+#local-search .search-dialog input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-glow); }
+
+/* ---------- 10. 分页 ---------- */
+#pagination .page-number, #pagination .extend {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  padding: 8px 14px;
+  margin: 0 4px;
+  transition: all 0.2s;
+}
+#pagination .page-number:hover, #pagination .extend:hover { border-color: var(--accent); color: var(--accent); }
+#pagination .page-number.current { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---------- 11. 动画 ---------- */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+#recent-posts .recent-post-items { animation: fadeInUp 0.6s ease both; }
+#recent-posts .recent-post-item { animation: fadeInUp 0.5s ease both; }
+#recent-posts .recent-post-item:nth-child(1) { animation-delay: 0.05s; }
+#recent-posts .recent-post-item:nth-child(2) { animation-delay: 0.1s; }
+#recent-posts .recent-post-item:nth-child(3) { animation-delay: 0.15s; }
+#recent-posts .recent-post-item:nth-child(4) { animation-delay: 0.2s; }
+#recent-posts .recent-post-item:nth-child(5) { animation-delay: 0.25s; }
+
+/* ---------- 12. 响应式 ---------- */
+@media (max-width: 767px) {
+  .layout { padding: 0 16px; }
+  #post { padding: 24px 20px; }
+  #recent-posts .recent-post-item { padding: 20px !important; }
+  #page-header.full_page { min-height: 320px; }
+  #page-header.full_page #site-title { font-size: 1.8rem; }
+  #page-header.full_page #site-subtitle { font-size: 0.95rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- 13. 选中 & 焦点 ---------- */
+::selection { background: var(--accent-glow); color: var(--text); }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- 14. 代码块 ---------- */
+#article-container figure.highlight { border-radius: var(--radius-sm); }
+#article-container figure.highlight .highlight-tools { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+html[data-theme='dark'] #article-container figure.highlight { background: #191510; border-color: #3a342a; }
+html[data-theme='dark'] #article-container figure.highlight .highlight-tools { background: #241f18; border-color: #3a342a; color: #a39a88; }
+html[data-theme='dark'] #article-container code { color: #93c5fd; background: rgba(96, 165, 250, 0.1); }
+html[data-theme='dark'] #article-container .footnotes { color: #94a3b8; }
+
+/* ---------- 15. 隐藏旧元素 ---------- */
+#loading-box { display: none !important; }
+.banner-tree { display: none !important; }
+
+/* ---------- 16. 对比度修正（Impeccable audit，2026-11-29） ----------
+   代码高亮原配色为白底设计，在 #f1f5f9 上普遍 <4.5:1，按同色相加深 */
+:root {
+  --hl-color: #3b5160;            /* 代码正文 7.6:1 */
+}
+html[data-theme='light'] #article-container figure.highlight pre .comment { color: #546873; }
+html[data-theme='light'] #article-container figure.highlight pre .variable,
+html[data-theme='light'] #article-container figure.highlight pre .attribute,
+html[data-theme='light'] #article-container figure.highlight pre .regexp,
+html[data-theme='light'] #article-container figure.highlight pre .tag .name,
+html[data-theme='light'] #article-container figure.highlight pre .css .id,
+html[data-theme='light'] #article-container figure.highlight pre .css .class,
+html[data-theme='light'] #article-container figure.highlight pre .css .pseudo { color: #c62828; }
+html[data-theme='light'] #article-container figure.highlight pre .tag,
+html[data-theme='light'] #article-container figure.highlight pre .keyword,
+html[data-theme='light'] #article-container figure.highlight pre .title,
+html[data-theme='light'] #article-container figure.highlight pre .css .hexcolor { color: #006e76; }
+html[data-theme='light'] #article-container figure.highlight pre .number,
+html[data-theme='light'] #article-container figure.highlight pre .preprocessor,
+html[data-theme='light'] #article-container figure.highlight pre .literal,
+html[data-theme='light'] #article-container figure.highlight pre .params,
+html[data-theme='light'] #article-container figure.highlight pre .constant,
+html[data-theme='light'] #article-container figure.highlight pre .command { color: #b83e0e; }
+html[data-theme='light'] #article-container figure.highlight pre .built_in { color: #8a5e00; }
+html[data-theme='light'] #article-container figure.highlight pre .string,
+html[data-theme='light'] #article-container figure.highlight pre .value,
+html[data-theme='light'] #article-container figure.highlight pre .inheritance,
+html[data-theme='light'] #article-container figure.highlight pre .symbol,
+html[data-theme='light'] #article-container figure.highlight pre .special,
+html[data-theme='light'] #article-container figure.highlight pre .formula { color: #487014; }
+html[data-theme='light'] #article-container figure.highlight pre .function,
+html[data-theme='light'] #article-container figure.highlight pre .javascript .title { color: #3a5a8c; }
+html[data-theme='light'] #article-container figure.highlight pre .tag .attr,
+html[data-theme='light'] #article-container figure.highlight pre .javascript .function,
+html[data-theme='light'] #article-container figure.highlight pre .meta { color: #6941d9; }
+
+/* 深色主题：原彩虹配色在深底上部分 token 偏暗，统一换亮色变体 */
+html[data-theme='dark'] #article-container figure.highlight pre .comment { color: #8fa3ad; }
+html[data-theme='dark'] #article-container figure.highlight pre .variable,
+html[data-theme='dark'] #article-container figure.highlight pre .attribute,
+html[data-theme='dark'] #article-container figure.highlight pre .regexp,
+html[data-theme='dark'] #article-container figure.highlight pre .tag .name,
+html[data-theme='dark'] #article-container figure.highlight pre .css .id,
+html[data-theme='dark'] #article-container figure.highlight pre .css .class,
+html[data-theme='dark'] #article-container figure.highlight pre .css .pseudo { color: #ff8a80; }
+html[data-theme='dark'] #article-container figure.highlight pre .tag,
+html[data-theme='dark'] #article-container figure.highlight pre .keyword,
+html[data-theme='dark'] #article-container figure.highlight pre .title,
+html[data-theme='dark'] #article-container figure.highlight pre .css .hexcolor { color: #4dd0e1; }
+html[data-theme='dark'] #article-container figure.highlight pre .number,
+html[data-theme='dark'] #article-container figure.highlight pre .preprocessor,
+html[data-theme='dark'] #article-container figure.highlight pre .literal,
+html[data-theme='dark'] #article-container figure.highlight pre .params,
+html[data-theme='dark'] #article-container figure.highlight pre .constant,
+html[data-theme='dark'] #article-container figure.highlight pre .command { color: #ff8a65; }
+html[data-theme='dark'] #article-container figure.highlight pre .built_in { color: #ffd54f; }
+html[data-theme='dark'] #article-container figure.highlight pre .string,
+html[data-theme='dark'] #article-container figure.highlight pre .value,
+html[data-theme='dark'] #article-container figure.highlight pre .inheritance,
+html[data-theme='dark'] #article-container figure.highlight pre .symbol,
+html[data-theme='dark'] #article-container figure.highlight pre .special,
+html[data-theme='dark'] #article-container figure.highlight pre .formula { color: #aed581; }
+html[data-theme='dark'] #article-container figure.highlight pre .function,
+html[data-theme='dark'] #article-container figure.highlight pre .javascript .title { color: #82b1ff; }
+html[data-theme='dark'] #article-container figure.highlight pre .tag .attr,
+html[data-theme='dark'] #article-container figure.highlight pre .javascript .function,
+html[data-theme='dark'] #article-container figure.highlight pre .meta { color: #b388ff; }
+
+/* ---------- 17. 页脚可读性（原为绿底白字设计，背景改透明后文字消失） ---------- */
+#footer > * { color: var(--muted); }
+#footer a { color: var(--accent); }
+#footer a:hover { color: var(--accent-2); }
+
+/* ---------- 18. 文章 meta 日期与目录页码对比度（audit 4.0:1 / 2.4:1） ---------- */
+#post > #post-info #post-meta,
+#post > #post-info #post-meta a { color: var(--muted); }
+#aside-content #card-toc .toc-percentage { color: var(--muted); }
+
+/* ---------- 19. 代码块滚动修正（polish 发现：18 节的表格圆角规则
+   用 ID 选择器把 overflow:hidden 压到了代码块 table 上，
+   导致长代码行被裁剪且无法横向滚动） ---------- */
+#article-container figure.highlight table { display: block; overflow: auto; }
+#article-container figure.highlight { overflow: auto; }
+
+/* ---------- 20. 六项界面优化（2026-12-04） ---------- */
+
+/* 20.1 分页：当前页从实心块改为浅底+描边+陶土红字 */
+#pagination .page-number.current {
+  background: var(--accent-soft) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  font-weight: 700;
+}
+
+/* 20.2 文章页目录：layout-mode.js 移除 hide-aside 后，侧栏显示但只留目录卡片 */
+html.layout-post .layout > #aside-content .card-widget { display: none !important; }
+html.layout-post .layout > #aside-content #card-toc { display: block !important; }
+/* 目录放正文左侧（主题 aside.position:right 会让它在右，这里单独覆盖） */
+html.layout-post .layout > #aside-content { order: -1; padding-left: 0; padding-right: 15px; }
+html.layout-post .layout > #post { order: 0; }
+/* 目录默认展开由 toc.expand:true 控制；点击标题可折叠（layout-mode.js）
+   折叠用 max-height + opacity 过渡，不再用 display:none 硬切 */
+html.layout-post #card-toc .toc-content {
+  overflow-y: auto;
+  max-height: 70vh;
+  scroll-behavior: smooth; /* 主题高亮切换时写 scrollTop，这里让它平滑滚动而非瞬跳 */
+  transition: max-height 0.3s ease, opacity 0.25s ease;
+}
+html.layout-post #card-toc.toc-folded .toc-content {
+  max-height: 0 !important;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+html.layout-post #card-toc .item-headline { transition: margin-bottom 0.3s ease; }
+html.layout-post #card-toc.toc-folded .item-headline { margin-bottom: 0; border-bottom: none; }
+
+/* 20.3 关于页：恢复侧栏卡片（日历+最新文章），沿用 7 节统一样式 */
+
+/* 20.4 相关推荐：深棕底改浅色卡片、去 emoji 图标、收紧间距 */
+.relatedPosts > .headline i,
+.relatedPosts .info-item-1 i { display: none !important; }
+.relatedPosts > .relatedPosts-list > a {
+  background: var(--surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-2) !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+/* cover 层无封面图时是纯色块（陶土红），会盖住卡片浅底 → 隐藏；有封面图时保留 */
+.relatedPosts > .relatedPosts-list > a .cover[style*="default-bg-color"] { display: none !important; }
+.relatedPosts > .relatedPosts-list > a::before,
+.relatedPosts > .relatedPosts-list > a::after { display: none !important; }
+.relatedPosts > .relatedPosts-list > a .info,
+.relatedPosts > .relatedPosts-list > a .info-1,
+.relatedPosts > .relatedPosts-list > a .info-2 { background: transparent !important; }
+.relatedPosts > .relatedPosts-list > a:hover {
+  border-color: var(--accent) !important;
+  box-shadow: var(--shadow) !important;
+}
+.relatedPosts .info .info-1, .relatedPosts .info .info-2 { padding: 12px 16px !important; }
+/* 主题用 .info .info-1 .info-item-N 设了白字（给深底），浅底上必须用同等优先级改深 */
+.relatedPosts .info .info-1 .info-item-1 { color: var(--muted) !important; font-size: 0.82rem; margin-bottom: 6px; }
+.relatedPosts .info .info-1 .info-item-2 { color: var(--text) !important; font-weight: 600; }
+.relatedPosts .info .info-2 .info-item-1 { color: var(--text-2) !important; }
+
+/* 20.5 代码块精简：去掉行号列（gutter），代码高亮保留 */
+#article-container figure.highlight table tr > td.gutter,
+#article-container figure.highlight .gutter { display: none !important; }
+#article-container figure.highlight table { width: 100% !important; }
+#article-container figure.highlight pre { padding-left: 4px !important; }
+/* 标题栏语言标签、复制按钮保留（实用），但弱化存在感 */
+#article-container figure.highlight .highlight-tools { font-size: 0.8rem; }
+
+/* ---------- 21. 二次反馈修复（2026-12-04） ---------- */
+
+/* 21.1 分页数字居中：主题给 .pagination > * 设 line-height:2.5em，
+   我们在此前又加了 padding:8px 14px，两者叠加把数字顶到左上。
+   改成固定尺寸 + flex 居中，去掉 padding。 */
+#pagination .pagination > * { box-sizing: border-box !important; }
+#pagination .page-number,
+#pagination .extend,
+#pagination .page-number.current {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 2.5em !important;
+  height: 2.5em !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+}
+
+/* 21.2 目录：去掉阅读百分比数字、激活项从整块实心改为浅底+左色条、收紧层级缩进 */
+html.layout-post #card-toc .toc-percentage { display: none !important; }
+html.layout-post #card-toc .toc-content > * { margin: 0 14px !important; }
+html.layout-post #card-toc .toc-content ol ol { padding-left: 12px !important; }
+html.layout-post #card-toc .toc-content > .toc-item > .toc-child {
+  margin-left: 4px !important;
+  padding-left: 8px !important;
+}
+html.layout-post #card-toc .toc-link {
+  margin: 2px 0 !important;
+  padding: 3px 8px !important;
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0 !important;
+}
+html.layout-post #card-toc .toc-link.active {
+  background: var(--accent-soft) !important;
+  border-left-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+/* ---------- 22. 目录动画恢复（2026-12-04 三次反馈） ---------- */
+/* 21 节把主题 scrollTop 拦截成空函数，等于掐死了目录跟随动画——撤销该粗暴做法。
+   这里只做增强，不拦截：高亮项切换加柔和过渡，箭头图标随折叠旋转。 */
+html.layout-post #card-toc .toc-link {
+  transition: background 0.25s ease, color 0.25s ease, border-left-color 0.25s ease !important;
+}
+html.layout-post #card-toc .item-headline i {
+  transition: transform 0.3s ease;
+}
+html.layout-post #card-toc.toc-folded .item-headline i {
+  transform: rotate(-90deg);
+}
+
+/* ---------- 23. 三点反馈修复（2026-12-04 四次反馈） ---------- */
+
+/* 23.1 代码块：figure 底色与 pre 底色不一致（figure 暖米 #f4eee0 / pre 冷蓝白 #f6f8fa），
+   中间露出一圈米色像贴错的补丁。统一成暖米底，并把 pre 的冷色底压掉。 */
+#article-container figure.highlight {
+  background: var(--bg-soft) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+}
+#article-container figure.highlight pre,
+#article-container figure.highlight table,
+#article-container figure.highlight td.code,
+#article-container figure.highlight td.code pre {
+  background: transparent !important;
+}
+/* 代码区左右留白收紧，避免右侧多出一截空白 */
+#article-container figure.highlight td.code { padding: 12px 16px !important; }
+/* 高亮主题自带的冷色描边去掉，统一用主题暖色描边 */
+#article-container figure.highlight table { border: none !important; }
+#article-container figure.highlight .highlight-tools {
+  background: var(--surface-2) !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--muted) !important;
+}
+
+/* 23.2 文章页两栏顶部对齐：#post 有 margin-top:24px 而侧栏没有，
+   导致目录卡片比正文高 24px、看起来"浮"在上面。侧栏补同样的上边距。 */
+html.layout-post .layout > #aside-content { margin-top: 24px; }
+
+/* 23.3 分类/标签/归档页：主题给 html.hide-aside .layout > div:first-child 设了 width:80%，
+   侧栏虽已隐藏，但内容区只占 80%，右侧空出约 210px，视觉上像侧栏还占着位。
+   无侧栏页面一律铺满容器。 */
+html.hide-aside .layout > div:first-child { width: 100% !important; }
+html.hide-aside .layout { justify-content: center; }
+/* 把手在无侧栏页面不应存在（aside 已 display:none，没有可收放的侧栏） */
+html.hide-aside .aside-drawer-handle { display: none !important; }
+
+/* 23.4 代码块宽度：19 节为修横向滚动把 table 改成 display:block，
+   副作用是 tr/td 只按内容收缩（实测 308px），右侧空出一大截。
+   改回 display:table 让代码铺满，横向滚动交给 figure 自身的 overflow。 */
+#article-container figure.highlight table {
+  display: table !important;
+  width: 100% !important;
+  border-collapse: collapse;
+}
+#article-container figure.highlight table tr { display: table-row; }
+#article-container figure.highlight table td { display: table-cell; }
+#article-container figure.highlight td.code { width: 100%; }
+/* 隐藏行号列后，代码列独占整行 */
+#article-container figure.highlight td.gutter { display: none !important; }
+
+/* 23.5 代码块底部多余空白：pre 自带 padding:8px 10px 8px 4px，
+   与 td.code 的 12px 16px 叠加成双层内边距，代码行下方多出一截空白。 */
+#article-container figure.highlight td.code pre {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* ---------- 24. 全站体检修复（2026-12-04，56 页 × 桌面/移动逐页实测） ---------- */
+
+/* 24.1 无侧栏页面在手机上仍列出侧栏卡片：
+   主题的 html.hide-aside 隐藏规则写在 minWidth900 里，<900px 时首页/分类/标签/归档页
+   底部会多出「日历 + 最新文章」共约 856px。这里不限宽度地隐藏（与 _config.yml 内联规则一致）。
+   文章页/关于页没有 hide-aside 类，不受影响。 */
+html.hide-aside .layout > .aside-content { display: none !important; }
+
+/* 24.2 长行代码横向滚动时标题栏跟着跑：
+   figure 是横向滚动容器，.highlight-tools（语言名 + 复制按钮）是普通流内元素，
+   滚动 200px 它就左移 200px，复制按钮直接滚出可视区。钉在左侧不动。 */
+#article-container figure.highlight .highlight-tools {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}

@@ -1,0 +1,18 @@
+bottom:
+  - class_name: card-calendar
+    id_name: card-calendar
+    icon: fas fa-calendar-days
+    name: 日历
+    html: |
+      <div class="cal-widget">
+        <div class="cal-head">
+          <button class="cal-nav" id="cal-prev" aria-label="上个月">‹</button>
+          <span class="cal-title" id="cal-title">…</span>
+          <button class="cal-nav" id="cal-next" aria-label="下个月">›</button>
+        </div>
+        <div class="cal-week">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-posts" id="cal-posts"></div>
+      </div>
