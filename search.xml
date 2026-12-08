@@ -1435,7 +1435,7 @@ $$</p>
 dfs(i, j) = 
 \begin{cases}
     dfs(i-1, j-1) \quad s[i] = t[j], \\
-    \max\left(
+    \min\left(
         dfs(i-1,j)\underset{\text{删除}}{\uparrow}, \\
         dfs(i,j-1)\underset{\text{插入}}{\uparrow}, \\
         dfs(i-1,j-1)\underset{\text{替换}}{\uparrow} 
