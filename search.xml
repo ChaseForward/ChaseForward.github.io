@@ -542,6 +542,44 @@ lastApplied 表示 leader 已经执行了的最后一个日志的索引。而每
       </tags>
   </entry>
   <entry>
+    <title>multi-raft</title>
+    <url>/2026/10/30/notes/6-5840/multi-raft/</url>
+    <content><![CDATA[<h1>multi-raft</h1>
+<h2 id="为什么需要？或者说-raft-存在的问题？">为什么需要？或者说 raft 存在的问题？</h2>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">   C[客户端] --&gt; L[Raft Leader]</span><br><span class="line">   L --&gt; F1[Follower 1]</span><br><span class="line">   L --&gt; F2[Follower 2]</span><br><span class="line">   L --&gt; F3[Follower 3]</span><br><span class="line">   classDef leader fill:#dbeafe,stroke:#2563eb,color:#111827</span><br><span class="line">   class L leader</span><br></pre></td></tr></table></figure>
+<p>这是一个典型的 Raft Group：</p>
+<ul>
+<li>Leader 接收写请求。</li>
+<li>Leader 将操作记录到日志，并复制给 Follower。</li>
+<li>日志复制到多数节点后，可以提交。</li>
+<li>各节点按照日志顺序应用操作。</li>
+</ul>
+<p>对于三个节点的 Raft Group，通常需要至少两个节点确认日志，才能提交。</p>
+<p>问题在于：这个 Group 中所有写操作都需要经过同一个 Leader，并且需要遵守同一条日志的顺序。</p>
+<p>假设数据库有 1 TB 数据，全部由一个 Raft Group 管理，那么即使集群有 20 台机器，写请求也可能受到单个 Leader 的 CPU、网络带宽和日志处理能力限制。</p>
+<h2 id="multi-raft-的解决思路？">multi-raft 的解决思路？</h2>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    C[客户端] --&gt; DB[分布式数据库]</span><br><span class="line">    DB --&gt; G1[Raft Group 1]</span><br><span class="line">    DB --&gt; G2[Raft Group 2]</span><br><span class="line">    DB --&gt; G3[Raft Group 3]</span><br><span class="line">    G1 --&gt; A[Leader A]</span><br><span class="line">    G2 --&gt; B[Leader B]</span><br><span class="line">    G3 --&gt; C1[Leader C]</span><br><span class="line">    classDef leader fill:#dbeafe,stroke:#2563eb,color:#111827</span><br><span class="line">    class A,B,C1 leader</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<p>每个 Group 独立进行日志复制、选举和提交。<br>
+例如：</p>
+<ul>
+<li>Group 1 的 Leader 在节点 A。</li>
+<li>Group 2 的 Leader 在节点 B。</li>
+<li>Group 3 的 Leader 在节点 C。<br>
+三个 Group 可以同时处理写请求。</li>
+</ul>
+<p>这意味着，Multi-Raft 将一个共识组的串行处理能力，扩展成多个共识组的并行处理能力。</p>
+<p>需要注意：多个 Group 不一定要有不同的 Leader 所在节点。一个物理节点可以同时担任多个 Raft Group 的 Leader。</p>
+<p>multi-raft通过数据分片和多个独立leader，在一定程度上能够缓解单个raft group的性能瓶颈。</p>
+<p><img src="attachments/Pasted%20image%2020261027101014.png" alt=""></p>
+]]></content>
+      <categories>
+        <category>distributed-systems</category>
+      </categories>
+      <tags>
+        <tag>mit65840</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>6.5840 Summary</title>
     <url>/2026/10/30/notes/6-5840/6.5840%20Summary/</url>
     <content><![CDATA[<h1>B+Tree</h1>
@@ -661,44 +699,6 @@ wal保护的是 memtable 和 immutable memtable，这些还没有落盘为sst的
 <h1>Bitcask</h1>
 <p>一种基于 日志追加（Append-only Log）+ 内存哈希索引（In-memory Hash Index）的 KV 存储引擎。<br>
 [Practical Networked Applications in Rust](<a href="https://github.com/pingcap/talent-plan/tree/master/courses/rust">talent-plan/courses/rust at master · pingcap/talent-plan</a>)</p>
-]]></content>
-      <categories>
-        <category>distributed-systems</category>
-      </categories>
-      <tags>
-        <tag>mit65840</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>multi-raft</title>
-    <url>/2026/10/30/notes/6-5840/multi-raft/</url>
-    <content><![CDATA[<h1>multi-raft</h1>
-<h2 id="为什么需要？或者说-raft-存在的问题？">为什么需要？或者说 raft 存在的问题？</h2>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">   C[客户端] --&gt; L[Raft Leader]</span><br><span class="line">   L --&gt; F1[Follower 1]</span><br><span class="line">   L --&gt; F2[Follower 2]</span><br><span class="line">   L --&gt; F3[Follower 3]</span><br><span class="line">   classDef leader fill:#dbeafe,stroke:#2563eb,color:#111827</span><br><span class="line">   class L leader</span><br></pre></td></tr></table></figure>
-<p>这是一个典型的 Raft Group：</p>
-<ul>
-<li>Leader 接收写请求。</li>
-<li>Leader 将操作记录到日志，并复制给 Follower。</li>
-<li>日志复制到多数节点后，可以提交。</li>
-<li>各节点按照日志顺序应用操作。</li>
-</ul>
-<p>对于三个节点的 Raft Group，通常需要至少两个节点确认日志，才能提交。</p>
-<p>问题在于：这个 Group 中所有写操作都需要经过同一个 Leader，并且需要遵守同一条日志的顺序。</p>
-<p>假设数据库有 1 TB 数据，全部由一个 Raft Group 管理，那么即使集群有 20 台机器，写请求也可能受到单个 Leader 的 CPU、网络带宽和日志处理能力限制。</p>
-<h2 id="multi-raft-的解决思路？">multi-raft 的解决思路？</h2>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    C[客户端] --&gt; DB[分布式数据库]</span><br><span class="line">    DB --&gt; G1[Raft Group 1]</span><br><span class="line">    DB --&gt; G2[Raft Group 2]</span><br><span class="line">    DB --&gt; G3[Raft Group 3]</span><br><span class="line">    G1 --&gt; A[Leader A]</span><br><span class="line">    G2 --&gt; B[Leader B]</span><br><span class="line">    G3 --&gt; C1[Leader C]</span><br><span class="line">    classDef leader fill:#dbeafe,stroke:#2563eb,color:#111827</span><br><span class="line">    class A,B,C1 leader</span><br><span class="line"></span><br></pre></td></tr></table></figure>
-<p>每个 Group 独立进行日志复制、选举和提交。<br>
-例如：</p>
-<ul>
-<li>Group 1 的 Leader 在节点 A。</li>
-<li>Group 2 的 Leader 在节点 B。</li>
-<li>Group 3 的 Leader 在节点 C。<br>
-三个 Group 可以同时处理写请求。</li>
-</ul>
-<p>这意味着，Multi-Raft 将一个共识组的串行处理能力，扩展成多个共识组的并行处理能力。</p>
-<p>需要注意：多个 Group 不一定要有不同的 Leader 所在节点。一个物理节点可以同时担任多个 Raft Group 的 Leader。</p>
-<p>multi-raft通过数据分片和多个独立leader，在一定程度上能够缓解单个raft group的性能瓶颈。</p>
-<p><img src="attachments/Pasted%20image%2020261027101014.png" alt=""></p>
 ]]></content>
       <categories>
         <category>distributed-systems</category>
@@ -868,6 +868,48 @@ $$
       </tags>
   </entry>
   <entry>
+    <title>岛屿问题</title>
+    <url>/2026/10/25/notes/algorithm/%E5%B2%9B%E5%B1%BF%E9%97%AE%E9%A2%98/</url>
+    <content><![CDATA[<p>关于图遍历的问题，我们应该想到<code>bfs</code>和<code>dfs</code>两种基本算法。<br>
+其中，<code>dfs</code>的实现套路包括</p>
+<ul>
+<li>递归</li>
+<li>栈(模拟递归过程)</li>
+<li>迭代(进一步的优化)<br>
+<code>bfs</code>的实现套路一般是</li>
+<li>队列<br>
+什么时候用<code>dfs</code>，什么时候用<code>bfs</code>呢？需要做进一步的判断。<br>
+<a href="https://www.luogu.com.cn/problem/P1596">P1596 [USACO10OCT] Lake Counting S - 洛谷</a><br>
+例如这道题，初步判断递归栈会爆，所以改用<code>bfs</code>。</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;bits/stdc++.h&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"><span class="keyword">using</span> position = pair&lt;<span class="type">int</span>, <span class="type">int</span>&gt;;</span><br><span class="line">vector&lt;array&lt;<span class="type">int</span>, 2&gt;&gt; dir = &#123;&#123;<span class="number">-1</span>, <span class="number">0</span>&#125;, &#123;<span class="number">-1</span>, <span class="number">1</span>&#125;, &#123;<span class="number">0</span>, <span class="number">1</span>&#125;, &#123;<span class="number">1</span>, <span class="number">1</span>&#125;, &#123;<span class="number">1</span>, <span class="number">0</span>&#125;, &#123;<span class="number">0</span>, <span class="number">-1</span>&#125;, &#123;<span class="number">1</span>, <span class="number">-1</span>&#125;, &#123;<span class="number">-1</span>, <span class="number">-1</span>&#125;&#125;;</span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="type">int</span> n, m;</span><br><span class="line">    cin &gt;&gt; n &gt;&gt; m;</span><br><span class="line">    cin.<span class="built_in">ignore</span>();</span><br><span class="line">    vector&lt;string&gt; g;</span><br><span class="line">    vector&lt;vector&lt;<span class="type">bool</span>&gt;&gt; <span class="built_in">vis</span>(n, <span class="built_in">vector</span>&lt;<span class="type">bool</span>&gt;(m));</span><br><span class="line">    string s;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; n; ++i) &#123;</span><br><span class="line">        <span class="built_in">getline</span>(cin, s);</span><br><span class="line">        g.<span class="built_in">emplace_back</span>(std::<span class="built_in">move</span>(s));</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">// solve: bfs</span></span><br><span class="line">    <span class="type">int</span> ans = <span class="number">0</span>;</span><br><span class="line">    std::function&lt;<span class="type">void</span>(<span class="type">int</span>, <span class="type">int</span>)&gt; bfs = [&amp;](<span class="type">int</span> i, <span class="type">int</span> j) &#123;</span><br><span class="line">        queue&lt;position&gt; q;</span><br><span class="line">        q.<span class="built_in">push</span>(&#123;i, j&#125;);</span><br><span class="line">        vis[i][j] = <span class="literal">true</span>;</span><br><span class="line">        <span class="keyword">while</span> (!q.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">            <span class="keyword">auto</span> cur = q.<span class="built_in">front</span>();</span><br><span class="line">            q.<span class="built_in">pop</span>();</span><br><span class="line">            <span class="type">int</span> x = cur.first;</span><br><span class="line">            <span class="type">int</span> y = cur.second;</span><br><span class="line">            <span class="keyword">for</span> (<span class="keyword">auto</span> delta: dir) &#123;</span><br><span class="line">                <span class="type">int</span> nx = x + delta[<span class="number">0</span>];</span><br><span class="line">                <span class="type">int</span> ny = y + delta[<span class="number">1</span>];</span><br><span class="line">                <span class="keyword">if</span> (nx &gt;= <span class="number">0</span> &amp;&amp; nx &lt; n &amp;&amp; ny &gt;= <span class="number">0</span> &amp;&amp; ny &lt; m &amp;&amp; g[nx][ny] == <span class="string">&#x27;W&#x27;</span> &amp;&amp; !vis[nx][ny]) &#123;</span><br><span class="line">                    q.<span class="built_in">push</span>(&#123;nx, ny&#125;);</span><br><span class="line">                    vis[nx][ny] = <span class="literal">true</span>;</span><br><span class="line">              &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; n; ++i) &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">0</span>; j &lt; m; ++j) &#123;</span><br><span class="line">            <span class="keyword">if</span> (g[i][j] == <span class="string">&#x27;W&#x27;</span> &amp;&amp; !vis[i][j]) &#123;</span><br><span class="line">                ans += <span class="number">1</span>;</span><br><span class="line">                <span class="built_in">bfs</span>(i, j);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    cout &lt;&lt; ans &lt;&lt; endl;</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>试想一下，为什么是在元素入队列的时候标记访问？<br>
+举个例子，{A和B和C都是邻居}。我们先访问A，B和C入队。<br>
+A出队，标记为true；访问B的时候，C已经入队了，但是因为我们没有在入队时打标记，所以访问B会导致C再一次入队。</p>
+<h1>相似的岛屿问题</h1>
+<p><a href="https://leetcode.cn/problems/number-of-closed-islands?envType=daily-question&amp;envId=2026-10-25">https://leetcode.cn/problems/number-of-closed-islands?envType=daily-question&amp;envId=2026-10-25</a></p>
+<h1>cpp语法相关</h1>
+<h2 id="std-function">std::function</h2>
+<p>本质是函数包装器，内部存一个可调用的对象，对外提供统一的接口实现，底层:</p>
+<ul>
+<li>缓冲区(小对象优化，捕获少的，直接放在这里，多的就堆上开辟)</li>
+<li>存3个函数指针(invoke、clone、destroy)</li>
+<li>invoke负责调用对象</li>
+</ul>
+<p>调用路径为<code>std::function::operator()</code> → 调用 invoke 指针 → invoke 再去调用 lambda 的 <code>operator()</code><br>
+所以存在间接调用开销。</p>
+<h2 id="lambda函数">lambda函数</h2>
+<p>本质是编译器自动生成了一个匿名的类，重载了operator()，被捕获的变量，成为这个类的成员变量。</p>
+]]></content>
+      <categories>
+        <category>algorithm</category>
+      </categories>
+      <tags>
+        <tag>algorithm</tag>
+        <tag>island</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>回溯</title>
     <url>/2026/08/11/notes/algorithm/%E5%9B%9E%E6%BA%AF/</url>
     <content><![CDATA[<h1>回溯</h1>
@@ -1018,48 +1060,6 @@ $$</p>
       <tags>
         <tag>algorithm</tag>
         <tag>backtracking</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>岛屿问题</title>
-    <url>/2026/10/25/notes/algorithm/%E5%B2%9B%E5%B1%BF%E9%97%AE%E9%A2%98/</url>
-    <content><![CDATA[<p>关于图遍历的问题，我们应该想到<code>bfs</code>和<code>dfs</code>两种基本算法。<br>
-其中，<code>dfs</code>的实现套路包括</p>
-<ul>
-<li>递归</li>
-<li>栈(模拟递归过程)</li>
-<li>迭代(进一步的优化)<br>
-<code>bfs</code>的实现套路一般是</li>
-<li>队列<br>
-什么时候用<code>dfs</code>，什么时候用<code>bfs</code>呢？需要做进一步的判断。<br>
-<a href="https://www.luogu.com.cn/problem/P1596">P1596 [USACO10OCT] Lake Counting S - 洛谷</a><br>
-例如这道题，初步判断递归栈会爆，所以改用<code>bfs</code>。</li>
-</ul>
-<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;bits/stdc++.h&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"><span class="keyword">using</span> position = pair&lt;<span class="type">int</span>, <span class="type">int</span>&gt;;</span><br><span class="line">vector&lt;array&lt;<span class="type">int</span>, 2&gt;&gt; dir = &#123;&#123;<span class="number">-1</span>, <span class="number">0</span>&#125;, &#123;<span class="number">-1</span>, <span class="number">1</span>&#125;, &#123;<span class="number">0</span>, <span class="number">1</span>&#125;, &#123;<span class="number">1</span>, <span class="number">1</span>&#125;, &#123;<span class="number">1</span>, <span class="number">0</span>&#125;, &#123;<span class="number">0</span>, <span class="number">-1</span>&#125;, &#123;<span class="number">1</span>, <span class="number">-1</span>&#125;, &#123;<span class="number">-1</span>, <span class="number">-1</span>&#125;&#125;;</span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="type">int</span> n, m;</span><br><span class="line">    cin &gt;&gt; n &gt;&gt; m;</span><br><span class="line">    cin.<span class="built_in">ignore</span>();</span><br><span class="line">    vector&lt;string&gt; g;</span><br><span class="line">    vector&lt;vector&lt;<span class="type">bool</span>&gt;&gt; <span class="built_in">vis</span>(n, <span class="built_in">vector</span>&lt;<span class="type">bool</span>&gt;(m));</span><br><span class="line">    string s;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; n; ++i) &#123;</span><br><span class="line">        <span class="built_in">getline</span>(cin, s);</span><br><span class="line">        g.<span class="built_in">emplace_back</span>(std::<span class="built_in">move</span>(s));</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">// solve: bfs</span></span><br><span class="line">    <span class="type">int</span> ans = <span class="number">0</span>;</span><br><span class="line">    std::function&lt;<span class="type">void</span>(<span class="type">int</span>, <span class="type">int</span>)&gt; bfs = [&amp;](<span class="type">int</span> i, <span class="type">int</span> j) &#123;</span><br><span class="line">        queue&lt;position&gt; q;</span><br><span class="line">        q.<span class="built_in">push</span>(&#123;i, j&#125;);</span><br><span class="line">        vis[i][j] = <span class="literal">true</span>;</span><br><span class="line">        <span class="keyword">while</span> (!q.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">            <span class="keyword">auto</span> cur = q.<span class="built_in">front</span>();</span><br><span class="line">            q.<span class="built_in">pop</span>();</span><br><span class="line">            <span class="type">int</span> x = cur.first;</span><br><span class="line">            <span class="type">int</span> y = cur.second;</span><br><span class="line">            <span class="keyword">for</span> (<span class="keyword">auto</span> delta: dir) &#123;</span><br><span class="line">                <span class="type">int</span> nx = x + delta[<span class="number">0</span>];</span><br><span class="line">                <span class="type">int</span> ny = y + delta[<span class="number">1</span>];</span><br><span class="line">                <span class="keyword">if</span> (nx &gt;= <span class="number">0</span> &amp;&amp; nx &lt; n &amp;&amp; ny &gt;= <span class="number">0</span> &amp;&amp; ny &lt; m &amp;&amp; g[nx][ny] == <span class="string">&#x27;W&#x27;</span> &amp;&amp; !vis[nx][ny]) &#123;</span><br><span class="line">                    q.<span class="built_in">push</span>(&#123;nx, ny&#125;);</span><br><span class="line">                    vis[nx][ny] = <span class="literal">true</span>;</span><br><span class="line">              &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; n; ++i) &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">0</span>; j &lt; m; ++j) &#123;</span><br><span class="line">            <span class="keyword">if</span> (g[i][j] == <span class="string">&#x27;W&#x27;</span> &amp;&amp; !vis[i][j]) &#123;</span><br><span class="line">                ans += <span class="number">1</span>;</span><br><span class="line">                <span class="built_in">bfs</span>(i, j);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    cout &lt;&lt; ans &lt;&lt; endl;</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<p>试想一下，为什么是在元素入队列的时候标记访问？<br>
-举个例子，{A和B和C都是邻居}。我们先访问A，B和C入队。<br>
-A出队，标记为true；访问B的时候，C已经入队了，但是因为我们没有在入队时打标记，所以访问B会导致C再一次入队。</p>
-<h1>相似的岛屿问题</h1>
-<p><a href="https://leetcode.cn/problems/number-of-closed-islands?envType=daily-question&amp;envId=2026-10-25">https://leetcode.cn/problems/number-of-closed-islands?envType=daily-question&amp;envId=2026-10-25</a></p>
-<h1>cpp语法相关</h1>
-<h2 id="std-function">std::function</h2>
-<p>本质是函数包装器，内部存一个可调用的对象，对外提供统一的接口实现，底层:</p>
-<ul>
-<li>缓冲区(小对象优化，捕获少的，直接放在这里，多的就堆上开辟)</li>
-<li>存3个函数指针(invoke、clone、destroy)</li>
-<li>invoke负责调用对象</li>
-</ul>
-<p>调用路径为<code>std::function::operator()</code> → 调用 invoke 指针 → invoke 再去调用 lambda 的 <code>operator()</code><br>
-所以存在间接调用开销。</p>
-<h2 id="lambda函数">lambda函数</h2>
-<p>本质是编译器自动生成了一个匿名的类，重载了operator()，被捕获的变量，成为这个类的成员变量。</p>
-]]></content>
-      <categories>
-        <category>algorithm</category>
-      </categories>
-      <tags>
-        <tag>algorithm</tag>
-        <tag>island</tag>
       </tags>
   </entry>
   <entry>
@@ -2498,6 +2498,61 @@ $$<br>
       </tags>
   </entry>
   <entry>
+    <title>关于移动语义</title>
+    <url>/2026/06/22/notes/cpp/%E5%85%B3%E4%BA%8E%E7%A7%BB%E5%8A%A8%E8%AF%AD%E4%B9%89/</url>
+    <content><![CDATA[<h1>关于移动语义和 <code>std::move()</code></h1>
+<h2 id="Background">Background</h2>
+<p>今天面试遇到一位心善的面试官，问了我一些关于 cpp 基础的问题，其中就包括 <strong>移动语义</strong> 和 <code>std::move()</code> 函数的具体实现。如果你同样是 cpper，且同样对这部分确实不太清楚，那么不妨和我一起来看看。</p>
+<h2 id="Question-1">Question 1</h2>
+<p>cpp11 为什么要引入 <strong>移动语义</strong>？或者说，<strong>移动语义</strong> 解决了什么问题？</p>
+<h2 id="Answer-1">Answer 1</h2>
+<p>先来看这样一段代码</p>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">foo</span><span class="params">()</span> </span>&#123;</span><br><span class="line">  std::vector&lt;<span class="type">int</span>&gt; temp = &#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line">  <span class="keyword">return</span> temp;</span><br><span class="line">&#125;</span><br><span class="line">std::vector&lt;<span class="type">int</span>&gt; v = <span class="built_in">foo</span>();</span><br></pre></td></tr></table></figure>
+<p>试想一下，如果没有 <strong>移动语义</strong>，那么在调用<code>foo()</code>这个函数的过程中，最坏情况下会发生什么事情呢？</p>
+<ol>
+<li>在函数执行期间，temp 是函数内栈上 vector 对象，内部数据缓冲区分配在堆上；</li>
+<li>return temp: 触发拷贝构造，创建临时 vector 拷贝:</li>
+</ol>
+<ul>
+<li>新临时对象单独申请一块堆内存:</li>
+<li>把 temp 堆里的 <code>1,2,3</code> 完整拷贝到新堆内存:</li>
+</ul>
+<ol start="3">
+<li>函数结束，局部 temp 析构: 释放它自己那块堆内存</li>
+<li>v = foo(): 再用 拷贝构造 把临时 vector 复制给 v，又新开堆内存、拷贝元素</li>
+<li>语句执行结束，返回值临时析构，释放堆内存</li>
+</ol>
+<p>可以看到，如果没有 <strong>移动语义</strong>， 那么这段代码发生了两次堆内存分配、两次元素拷贝、两次堆内存释放，效率极低。</p>
+<p>因此，<strong>移动语义</strong> 的提出，是为了避免不必要的 <strong>深拷贝</strong>，减少堆内存分配 / 释放的开销。</p>
+<h2 id="Question-2">Question 2</h2>
+<p><code>std::move()</code>做了什么事？</p>
+<h2 id="Answer-2">Answer 2</h2>
+<p>下面是我复制粘贴的 <code>std::move</code> 源码，看上去短短几行，但是其中大有文章。</p>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> *  @brief  Convert a value to an rvalue.</span></span><br><span class="line"><span class="comment"> *  @param  __t  A thing of arbitrary type.</span></span><br><span class="line"><span class="comment"> *  @return The parameter cast to an rvalue-reference to allow moving it.</span></span><br><span class="line"><span class="comment"> *  @since C++11</span></span><br><span class="line"><span class="comment">*/</span></span><br><span class="line"><span class="keyword">template</span>&lt;<span class="keyword">typename</span> _Tp&gt;</span><br><span class="line">  __nodiscard__,__gnu__::__always_inline__</span><br><span class="line">  <span class="keyword">constexpr</span> <span class="keyword">typename</span> std::remove_reference&lt;_Tp&gt;::<span class="function">type&amp;&amp;</span></span><br><span class="line"><span class="function">  <span class="title">move</span><span class="params">(_Tp&amp;&amp; <span class="type">__t</span>)</span> <span class="keyword">noexcept</span></span></span><br><span class="line"><span class="function">  </span>&#123; <span class="keyword">return</span> <span class="keyword">static_cast</span>&lt;<span class="keyword">typename</span> std::remove_reference&lt;_Tp&gt;::type&amp;&amp;&gt;(<span class="type">__t</span>); &#125;</span><br></pre></td></tr></table></figure>
+<p>先看描述: 这个模版函数可以将一个左值转换为一个右值，返回值是一个允许移动的右值引用。</p>
+<p>再看函数体，主要关注 <code>static_cast</code> 这个转换操作，可以看出做的是类型转换。</p>
+<p>因此，得出结论: <code>std::move()</code> 这个函数本身并不移动任何数据，也不修改内存，更不会释放任何资源。</p>
+<p>它只做一件事——类型转换。</p>
+<p>它只是将一个左值(或右值)强制转换为一个右值引用。</p>
+<p>仅此而已。</p>
+<p>那么新的问题来了，真正的“移动操作”是在哪里发生的？</p>
+<p>答案是：真正的&quot;移动&quot;操作发生在移动构造函数或移动赋值运算符中，这些函数接收右值引用参数后，然后才会去&quot;偷&quot;资源（指针交换、置空源对象等）。</p>
+<p>ok，今天的分享就到这里，你如果你觉得有用的话，欢迎点赞/收藏/关注，我们下期再见！</p>
+<h2 id="Summary">Summary</h2>
+<ol>
+<li><code>std::move()</code> 函数只做一件事——类型转换。它只将一个左值(或右值)强制转换为一个右值引用。真正的移动操作发生在移动构造函数或移动赋值运算符中。</li>
+<li>移动语义的提出主要是为了减少不必要的深拷贝，降低内存重复分配/释放的开销。</li>
+</ol>
+<p>关于智能指针</p>
+]]></content>
+      <categories>
+        <category>cpp</category>
+      </categories>
+      <tags>
+        <tag>cpp</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>关于智能指针</title>
     <url>/2026/07/20/notes/cpp/%E5%85%B3%E4%BA%8E%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/</url>
     <content><![CDATA[<h1>关于智能指针</h1>
@@ -2728,61 +2783,6 @@ $$<br>
 </li>
 </ul>
 <figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="comment">// 丐版 shared_ptr</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">sharedPtr</span> &#123;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">sharedPtr</span><span class="params">(T* ptr = <span class="literal">nullptr</span>)</span>: ptr_(ptr), count_(ptr ? new int(<span class="number">1</span>): nullptr) &#123;</span>&#125;</span><br><span class="line"></span><br><span class="line">    ~<span class="built_in">sharedPtr</span>() &#123;</span><br><span class="line"></span><br><span class="line">        <span class="built_in">release</span>();</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">sharedPtr</span>(<span class="type">const</span> sharedPtr&amp; other): <span class="built_in">ptr_</span>(other.ptr_), <span class="built_in">count_</span>(other.count_) &#123;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (count_) &#123;</span><br><span class="line"></span><br><span class="line">            ++(*count_);</span><br><span class="line"></span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">sharedPtr</span>(sharedPtr&amp;&amp; other) &#123;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (<span class="keyword">this</span> != &amp;other) &#123;</span><br><span class="line"></span><br><span class="line">            ptr_ = other.ptr_;</span><br><span class="line"></span><br><span class="line">            count_ = other.count_;</span><br><span class="line"></span><br><span class="line">            other.ptr_ = <span class="literal">nullptr</span>;</span><br><span class="line"></span><br><span class="line">            other.count_ = <span class="literal">nullptr</span>;</span><br><span class="line"></span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    sharedPtr&amp; <span class="keyword">operator</span>=(sharedPtr&amp;&amp; other) &#123;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (<span class="keyword">this</span> != &amp;other) &#123;</span><br><span class="line"></span><br><span class="line">            <span class="built_in">release</span>();</span><br><span class="line"></span><br><span class="line">            ptr_ = other.ptr_;</span><br><span class="line"></span><br><span class="line">            count_ = other.count_;</span><br><span class="line"></span><br><span class="line">            other.ptr_ = <span class="literal">nullptr</span>;</span><br><span class="line"></span><br><span class="line">            other.count_ = <span class="literal">nullptr</span>;</span><br><span class="line"></span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> *<span class="keyword">this</span>;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    sharedPtr&amp; <span class="keyword">operator</span>=(<span class="type">const</span> sharedPtr&amp; other) &#123;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (<span class="keyword">this</span> != &amp;other) &#123;</span><br><span class="line"></span><br><span class="line">            <span class="built_in">release</span>();</span><br><span class="line"></span><br><span class="line">            ptr_ = other.ptr_;</span><br><span class="line"></span><br><span class="line">            count_ = other.count_;</span><br><span class="line"></span><br><span class="line">            <span class="keyword">if</span> (count_) &#123;</span><br><span class="line"></span><br><span class="line">                ++(*count_);</span><br><span class="line"></span><br><span class="line">            &#125;</span><br><span class="line"></span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> *<span class="keyword">this</span>;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">  </span><br><span class="line"></span><br><span class="line">    T&amp; <span class="keyword">operator</span>*() <span class="type">const</span> &#123;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> *ptr_;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">  </span><br><span class="line"></span><br><span class="line">    T* <span class="keyword">operator</span>-&gt;() <span class="type">const</span> &#123;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> ptr_;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">  </span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">use_count</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> count_ ? *count_ : <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">  </span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">release</span><span class="params">()</span> </span>&#123;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (count_ &amp;&amp; --(*count_) == <span class="number">0</span>) &#123;</span><br><span class="line"></span><br><span class="line">            <span class="keyword">delete</span> ptr_;</span><br><span class="line"></span><br><span class="line">            <span class="keyword">delete</span> count_;</span><br><span class="line"></span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    T* ptr_;</span><br><span class="line"></span><br><span class="line">    <span class="type">int</span>* count_;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/*  1. 为什么要将引用计数和 ptr 分开存放？</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment">        原因是多个 shared_ptr 指向同一个对象时，他们必须共享同一个引用计数。</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment">  </span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment">        2. 如何保证多线程下引用计数的正确性？</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment">        可以使用原子操作，例如将int* count_ 替换为 ControlBlock* ctrl;</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment">        struct ControlBlock &#123;</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment">            std::atomic&lt;int&gt; strong_count_;</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment">            std::atomic&lt;int&gt; weak_count_;</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment">        &#125;</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment">    */</span></span><br><span class="line"></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line">  </span><br><span class="line"></span><br><span class="line"><span class="comment">// 丐版 unique_ptr</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">uniquePtr</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">uniquePtr</span><span class="params">(T* ptr = <span class="literal">nullptr</span>)</span>: ptr_(ptr) &#123;</span>&#125;</span><br><span class="line"></span><br><span class="line">    ~<span class="built_in">uniquePtr</span>() &#123;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (ptr_) &#123;</span><br><span class="line"></span><br><span class="line">            <span class="keyword">delete</span> ptr_;</span><br><span class="line"></span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">  </span><br><span class="line"></span><br><span class="line">    <span class="comment">// 未完待续</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line"></span><br><span class="line">    T* ptr_;</span><br><span class="line"></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
-]]></content>
-      <categories>
-        <category>cpp</category>
-      </categories>
-      <tags>
-        <tag>cpp</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>关于移动语义</title>
-    <url>/2026/06/22/notes/cpp/%E5%85%B3%E4%BA%8E%E7%A7%BB%E5%8A%A8%E8%AF%AD%E4%B9%89/</url>
-    <content><![CDATA[<h1>关于移动语义和 <code>std::move()</code></h1>
-<h2 id="Background">Background</h2>
-<p>今天面试遇到一位心善的面试官，问了我一些关于 cpp 基础的问题，其中就包括 <strong>移动语义</strong> 和 <code>std::move()</code> 函数的具体实现。如果你同样是 cpper，且同样对这部分确实不太清楚，那么不妨和我一起来看看。</p>
-<h2 id="Question-1">Question 1</h2>
-<p>cpp11 为什么要引入 <strong>移动语义</strong>？或者说，<strong>移动语义</strong> 解决了什么问题？</p>
-<h2 id="Answer-1">Answer 1</h2>
-<p>先来看这样一段代码</p>
-<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">foo</span><span class="params">()</span> </span>&#123;</span><br><span class="line">  std::vector&lt;<span class="type">int</span>&gt; temp = &#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line">  <span class="keyword">return</span> temp;</span><br><span class="line">&#125;</span><br><span class="line">std::vector&lt;<span class="type">int</span>&gt; v = <span class="built_in">foo</span>();</span><br></pre></td></tr></table></figure>
-<p>试想一下，如果没有 <strong>移动语义</strong>，那么在调用<code>foo()</code>这个函数的过程中，最坏情况下会发生什么事情呢？</p>
-<ol>
-<li>在函数执行期间，temp 是函数内栈上 vector 对象，内部数据缓冲区分配在堆上；</li>
-<li>return temp: 触发拷贝构造，创建临时 vector 拷贝:</li>
-</ol>
-<ul>
-<li>新临时对象单独申请一块堆内存:</li>
-<li>把 temp 堆里的 <code>1,2,3</code> 完整拷贝到新堆内存:</li>
-</ul>
-<ol start="3">
-<li>函数结束，局部 temp 析构: 释放它自己那块堆内存</li>
-<li>v = foo(): 再用 拷贝构造 把临时 vector 复制给 v，又新开堆内存、拷贝元素</li>
-<li>语句执行结束，返回值临时析构，释放堆内存</li>
-</ol>
-<p>可以看到，如果没有 <strong>移动语义</strong>， 那么这段代码发生了两次堆内存分配、两次元素拷贝、两次堆内存释放，效率极低。</p>
-<p>因此，<strong>移动语义</strong> 的提出，是为了避免不必要的 <strong>深拷贝</strong>，减少堆内存分配 / 释放的开销。</p>
-<h2 id="Question-2">Question 2</h2>
-<p><code>std::move()</code>做了什么事？</p>
-<h2 id="Answer-2">Answer 2</h2>
-<p>下面是我复制粘贴的 <code>std::move</code> 源码，看上去短短几行，但是其中大有文章。</p>
-<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> *  @brief  Convert a value to an rvalue.</span></span><br><span class="line"><span class="comment"> *  @param  __t  A thing of arbitrary type.</span></span><br><span class="line"><span class="comment"> *  @return The parameter cast to an rvalue-reference to allow moving it.</span></span><br><span class="line"><span class="comment"> *  @since C++11</span></span><br><span class="line"><span class="comment">*/</span></span><br><span class="line"><span class="keyword">template</span>&lt;<span class="keyword">typename</span> _Tp&gt;</span><br><span class="line">  __nodiscard__,__gnu__::__always_inline__</span><br><span class="line">  <span class="keyword">constexpr</span> <span class="keyword">typename</span> std::remove_reference&lt;_Tp&gt;::<span class="function">type&amp;&amp;</span></span><br><span class="line"><span class="function">  <span class="title">move</span><span class="params">(_Tp&amp;&amp; <span class="type">__t</span>)</span> <span class="keyword">noexcept</span></span></span><br><span class="line"><span class="function">  </span>&#123; <span class="keyword">return</span> <span class="keyword">static_cast</span>&lt;<span class="keyword">typename</span> std::remove_reference&lt;_Tp&gt;::type&amp;&amp;&gt;(<span class="type">__t</span>); &#125;</span><br></pre></td></tr></table></figure>
-<p>先看描述: 这个模版函数可以将一个左值转换为一个右值，返回值是一个允许移动的右值引用。</p>
-<p>再看函数体，主要关注 <code>static_cast</code> 这个转换操作，可以看出做的是类型转换。</p>
-<p>因此，得出结论: <code>std::move()</code> 这个函数本身并不移动任何数据，也不修改内存，更不会释放任何资源。</p>
-<p>它只做一件事——类型转换。</p>
-<p>它只是将一个左值(或右值)强制转换为一个右值引用。</p>
-<p>仅此而已。</p>
-<p>那么新的问题来了，真正的“移动操作”是在哪里发生的？</p>
-<p>答案是：真正的&quot;移动&quot;操作发生在移动构造函数或移动赋值运算符中，这些函数接收右值引用参数后，然后才会去&quot;偷&quot;资源（指针交换、置空源对象等）。</p>
-<p>ok，今天的分享就到这里，你如果你觉得有用的话，欢迎点赞/收藏/关注，我们下期再见！</p>
-<h2 id="Summary">Summary</h2>
-<ol>
-<li><code>std::move()</code> 函数只做一件事——类型转换。它只将一个左值(或右值)强制转换为一个右值引用。真正的移动操作发生在移动构造函数或移动赋值运算符中。</li>
-<li>移动语义的提出主要是为了减少不必要的深拷贝，降低内存重复分配/释放的开销。</li>
-</ol>
-<p>关于智能指针</p>
 ]]></content>
       <categories>
         <category>cpp</category>

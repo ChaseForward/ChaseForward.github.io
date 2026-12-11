@@ -10,7 +10,7 @@
   <rights>All rights reserved 2026, Chase</rights>
   <subtitle>记录学习成长与技术探索的个人博客</subtitle>
   <title>Chase's Workshop</title>
-  <updated>2026-12-08T02:35:59.364Z</updated>
+  <updated>2026-12-11T03:33:28.065Z</updated>
   <entry>
     <author>
       <name>Chase</name>
@@ -28,7 +28,27 @@
 <p>RAG（Retrieval-Augmented Generation，检索增强生成）是一种让大语言模型(Large Language Model, LLM)，大语言模型在回答问题之前，先从外部知识库中检索相关信息，再基于这些]]>
     </summary>
     <title>RAG</title>
-    <updated>2026-12-08T02:35:59.364Z</updated>
+    <updated>2026-12-11T03:33:28.065Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Chase</name>
+    </author>
+    <category term="distributed-systems" scheme="https://chaseforward.github.io/categories/distributed-systems/"/>
+    <category term="mit65840" scheme="https://chaseforward.github.io/tags/mit65840/"/>
+    <content>
+      <![CDATA[<h1>multi-raft</h1><h2 id="为什么需要？或者说-raft-存在的问题？">为什么需要？或者说 raft 存在的问题？</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">   C[客户端] --&gt; L[Raft Leader]</span><br><span class="line">   L --&gt; F1[Follower 1]</span><br><span class="line">   L --&gt; F2[Follower 2]</span><br><span class="line">   L --&gt; F3[Follower 3]</span><br><span class="line">   classDef leader fill:#dbeafe,stroke:#2563eb,color:#111827</span><br><span class="line">   class L leader</span><br></pre></td></tr></table></figure><p>这是一个典型的 Raft Group：</p><ul><li>Leader 接收写请求。</li><li>Leader 将操作记录到日志，并复制给 Follower。</li><li>日志复制到多数节点后，可以提交。</li><li>各节点按照日志顺序应用操作。</li></ul><p>对于三个节点的 Raft Group，通常需要至少两个节点确认日志，才能提交。</p><p>问题在于：这个 Group 中所有写操作都需要经过同一个 Leader，并且需要遵守同一条日志的顺序。</p><p>假设数据库有 1 TB 数据，全部由一个 Raft Group 管理，那么即使集群有 20 台机器，写请求也可能受到单个 Leader 的 CPU、网络带宽和日志处理能力限制。</p><h2 id="multi-raft-的解决思路？">multi-raft 的解决思路？</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    C[客户端] --&gt; DB[分布式数据库]</span><br><span class="line">    DB --&gt; G1[Raft Group 1]</span><br><span class="line">    DB --&gt; G2[Raft Group 2]</span><br><span class="line">    DB --&gt; G3[Raft Group 3]</span><br><span class="line">    G1 --&gt; A[Leader A]</span><br><span class="line">    G2 --&gt; B[Leader B]</span><br><span class="line">    G3 --&gt; C1[Leader C]</span><br><span class="line">    classDef leader fill:#dbeafe,stroke:#2563eb,color:#111827</span><br><span class="line">    class A,B,C1 leader</span><br><span class="line"></span><br></pre></td></tr></table></figure><p>每个 Group 独立进行日志复制、选举和提交。<br>例如：</p><ul><li>Group 1 的 Leader 在节点 A。</li><li>Group 2 的 Leader 在节点 B。</li><li>Group 3 的 Leader 在节点 C。<br>三个 Group 可以同时处理写请求。</li></ul><p>这意味着，Multi-Raft 将一个共识组的串行处理能力，扩展成多个共识组的并行处理能力。</p><p>需要注意：多个 Group 不一定要有不同的 Leader 所在节点。一个物理节点可以同时担任多个 Raft Group 的 Leader。</p><p>multi-raft通过数据分片和多个独立leader，在一定程度上能够缓解单个raft group的性能瓶颈。</p><p><img src="attachments/Pasted%20image%2020261027101014.png" alt=""></p>]]>
+    </content>
+    <id>https://chaseforward.github.io/2026/10/30/notes/6-5840/multi-raft/</id>
+    <link href="https://chaseforward.github.io/2026/10/30/notes/6-5840/multi-raft/"/>
+    <published>2026-10-30T00:00:00.000Z</published>
+    <summary>
+      <![CDATA[<h1>multi-raft</h1>
+<h2 id="为什么需要？或者说-raft-存在的问题？">为什么需要？或者说 raft 存在的问题？</h2>
+<figure class="highlight plaintext"><table><tr><td class="gutt]]>
+    </summary>
+    <title>multi-raft</title>
+    <updated>2026-12-11T03:33:27.830Z</updated>
   </entry>
   <entry>
     <author>
@@ -50,27 +70,7 @@
 <li>更新时，可能涉及随机页面写入；如果发生节]]>
     </summary>
     <title>6.5840 Summary</title>
-    <updated>2026-12-08T02:35:59.016Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Chase</name>
-    </author>
-    <category term="distributed-systems" scheme="https://chaseforward.github.io/categories/distributed-systems/"/>
-    <category term="mit65840" scheme="https://chaseforward.github.io/tags/mit65840/"/>
-    <content>
-      <![CDATA[<h1>multi-raft</h1><h2 id="为什么需要？或者说-raft-存在的问题？">为什么需要？或者说 raft 存在的问题？</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">   C[客户端] --&gt; L[Raft Leader]</span><br><span class="line">   L --&gt; F1[Follower 1]</span><br><span class="line">   L --&gt; F2[Follower 2]</span><br><span class="line">   L --&gt; F3[Follower 3]</span><br><span class="line">   classDef leader fill:#dbeafe,stroke:#2563eb,color:#111827</span><br><span class="line">   class L leader</span><br></pre></td></tr></table></figure><p>这是一个典型的 Raft Group：</p><ul><li>Leader 接收写请求。</li><li>Leader 将操作记录到日志，并复制给 Follower。</li><li>日志复制到多数节点后，可以提交。</li><li>各节点按照日志顺序应用操作。</li></ul><p>对于三个节点的 Raft Group，通常需要至少两个节点确认日志，才能提交。</p><p>问题在于：这个 Group 中所有写操作都需要经过同一个 Leader，并且需要遵守同一条日志的顺序。</p><p>假设数据库有 1 TB 数据，全部由一个 Raft Group 管理，那么即使集群有 20 台机器，写请求也可能受到单个 Leader 的 CPU、网络带宽和日志处理能力限制。</p><h2 id="multi-raft-的解决思路？">multi-raft 的解决思路？</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    C[客户端] --&gt; DB[分布式数据库]</span><br><span class="line">    DB --&gt; G1[Raft Group 1]</span><br><span class="line">    DB --&gt; G2[Raft Group 2]</span><br><span class="line">    DB --&gt; G3[Raft Group 3]</span><br><span class="line">    G1 --&gt; A[Leader A]</span><br><span class="line">    G2 --&gt; B[Leader B]</span><br><span class="line">    G3 --&gt; C1[Leader C]</span><br><span class="line">    classDef leader fill:#dbeafe,stroke:#2563eb,color:#111827</span><br><span class="line">    class A,B,C1 leader</span><br><span class="line"></span><br></pre></td></tr></table></figure><p>每个 Group 独立进行日志复制、选举和提交。<br>例如：</p><ul><li>Group 1 的 Leader 在节点 A。</li><li>Group 2 的 Leader 在节点 B。</li><li>Group 3 的 Leader 在节点 C。<br>三个 Group 可以同时处理写请求。</li></ul><p>这意味着，Multi-Raft 将一个共识组的串行处理能力，扩展成多个共识组的并行处理能力。</p><p>需要注意：多个 Group 不一定要有不同的 Leader 所在节点。一个物理节点可以同时担任多个 Raft Group 的 Leader。</p><p>multi-raft通过数据分片和多个独立leader，在一定程度上能够缓解单个raft group的性能瓶颈。</p><p><img src="attachments/Pasted%20image%2020261027101014.png" alt=""></p>]]>
-    </content>
-    <id>https://chaseforward.github.io/2026/10/30/notes/6-5840/multi-raft/</id>
-    <link href="https://chaseforward.github.io/2026/10/30/notes/6-5840/multi-raft/"/>
-    <published>2026-10-30T00:00:00.000Z</published>
-    <summary>
-      <![CDATA[<h1>multi-raft</h1>
-<h2 id="为什么需要？或者说-raft-存在的问题？">为什么需要？或者说 raft 存在的问题？</h2>
-<figure class="highlight plaintext"><table><tr><td class="gutt]]>
-    </summary>
-    <title>multi-raft</title>
-    <updated>2026-12-08T02:35:59.052Z</updated>
+    <updated>2026-12-11T03:33:27.830Z</updated>
   </entry>
   <entry>
     <author>
@@ -91,7 +91,7 @@
 <p>Bustub 是 CMU 15-445]]>
     </summary>
     <title>cmu15445 Summary</title>
-    <updated>2026-12-08T02:35:59.581Z</updated>
+    <updated>2026-12-11T03:33:28.295Z</updated>
   </entry>
   <entry>
     <author>
@@ -111,7 +111,7 @@
 <p>在面对一个问题时，如果能用一台计算机解决，就没有必要设计分布式系统。事实上，很多工作都可以用一台计算机来完成。那么，为什么需要分布式系统呢？]]>
     </summary>
     <title>6.5840 笔记：为什么需要分布式系统</title>
-    <updated>2026-12-08T02:35:58.959Z</updated>
+    <updated>2026-12-11T03:33:27.703Z</updated>
   </entry>
   <entry>
     <author>
@@ -135,7 +135,7 @@
 <li>迭代(进一步]]>
     </summary>
     <title>岛屿问题</title>
-    <updated>2026-12-08T02:35:58.686Z</updated>
+    <updated>2026-12-11T03:33:27.520Z</updated>
   </entry>
   <entry>
     <author>
@@ -152,7 +152,7 @@
     <published>2026-10-24T16:49:40.000Z</published>
     <summary>从「朋友的朋友也是朋友」的直观例子引入并查集，讲解 find 与 unite 两个核心操作的实现，覆盖初始化、合并与查询的完整模版，并给出路径压缩这一关键优化的写法与动机，是处理动态集合关系问题的基础数据结构。</summary>
     <title>并查集问题</title>
-    <updated>2026-12-08T02:35:59.157Z</updated>
+    <updated>2026-12-11T03:33:28.064Z</updated>
   </entry>
   <entry>
     <author>
@@ -169,7 +169,7 @@
     <published>2026-10-07T15:02:53.000Z</published>
     <summary>以买卖股票系列问题（121、122、123、188、309、714）为线索，讲解如何用「状态机」对问题进行建模，把持有/未持有等状态及其转移抽象成图，统一解决不同约束（冷冻期、手续费、交易次数）下的股票买卖问题。</summary>
     <title>状态机DP</title>
-    <updated>2026-12-08T02:35:59.223Z</updated>
+    <updated>2026-12-11T03:33:28.064Z</updated>
   </entry>
   <entry>
     <author>
@@ -186,7 +186,7 @@
     <published>2026-10-07T15:02:53.000Z</published>
     <summary>以「最长公共子序列」为例，运用回溯三问分析「选或不选」，推导出线性 DP 的状态定义与转移方程，是理解动态规划从暴力回溯到递推优化的典型范例。</summary>
     <title>线性DP</title>
-    <updated>2026-12-08T02:35:59.261Z</updated>
+    <updated>2026-12-11T03:33:28.064Z</updated>
   </entry>
   <entry>
     <author>
@@ -203,7 +203,7 @@
     <published>2026-10-07T15:02:52.000Z</published>
     <summary>围绕「树的直径」这一经典问题，覆盖二叉树最大深度（104）、边权型直径（543）、点权型最大路径和（124）等题目，讲解如何在树上做后序遍历式动态规划，从子树向上合并信息。</summary>
     <title>树形DP</title>
-    <updated>2026-12-08T02:35:59.222Z</updated>
+    <updated>2026-12-11T03:33:28.064Z</updated>
   </entry>
   <entry>
     <author>
@@ -220,7 +220,7 @@
     <published>2026-08-11T11:18:34.000Z</published>
     <summary>系统梳理回溯算法的完整套路，从「多重循环到回溯」的演进讲起，归纳「回溯三问」（当前操作、当前子问题、下一个子问题），覆盖子集型回溯（LC78、LC131）与组合型回溯等常见题型，帮助建立统一的回溯思维框架。</summary>
     <title>回溯</title>
-    <updated>2026-12-08T02:35:59.151Z</updated>
+    <updated>2026-12-11T03:33:28.063Z</updated>
   </entry>
   <entry>
     <author>
@@ -236,7 +236,7 @@
     <published>2026-08-10T10:29:11.000Z</published>
     <summary>C++ 语法细节笔记，覆盖 std::array 固定数组的初始化、sort 自定义排序的 lambda 写法等实用技巧，帮助厘清日常编码中容易混淆的语法点。</summary>
     <title>C++ 语法笔记：std::array、sort 自定义排序与 lambda</title>
-    <updated>2026-12-08T02:35:59.581Z</updated>
+    <updated>2026-12-11T03:33:28.295Z</updated>
   </entry>
   <entry>
     <author>
@@ -252,7 +252,7 @@
     <published>2026-07-22T00:00:00.000Z</published>
     <summary>实现数据库系统的缓冲池管理器，涉及 LRU-K 页面淘汰策略、页表管理、Pin/Unpin 计数与读写锁等核心机制，是理解数据库内存管理的关键一练。</summary>
     <title>CMU15-445 Project 1 Buffer Pool Manager</title>
-    <updated>2026-12-08T02:35:59.365Z</updated>
+    <updated>2026-12-11T03:33:28.294Z</updated>
   </entry>
   <entry>
     <author>
@@ -268,7 +268,7 @@
     <published>2026-07-20T00:00:00.000Z</published>
     <summary>讲解 C++ 四种强制类型转换——static_cast、dynamic_cast、const_cast、reinterpret_cast，对比各自适用的场景与安全级别，说明相比 C 风格转换的优势，帮助写出意图更清晰、更易被编译器检查的代码。</summary>
     <title>关于强制类型转换</title>
-    <updated>2026-12-08T02:35:59.582Z</updated>
+    <updated>2026-12-11T03:33:28.515Z</updated>
   </entry>
   <entry>
     <author>
@@ -284,7 +284,7 @@
     <published>2026-07-20T00:00:00.000Z</published>
     <summary>从内存泄漏问题引入，讲解基于 RAII 思想的智能指针，逐一剖析 unique_ptr、shared_ptr、weak_ptr 的所有权语义、引用计数机制与适用场景，是 C++ 现代内存管理的核心内容。</summary>
     <title>关于智能指针</title>
-    <updated>2026-12-08T02:35:59.582Z</updated>
+    <updated>2026-12-11T03:33:28.515Z</updated>
   </entry>
   <entry>
     <author>
@@ -300,7 +300,7 @@
     <published>2026-07-17T00:00:00.000Z</published>
     <summary>基于 Lab 3 的 Raft 协议，实现具备容错能力的分布式 Key/Value 存储服务。文章分为复制状态机（RSM）与 key/value 服务两部分，讲解如何在网络分区等故障下，只要过半节点存活就能持续对外服务，将共识算法落地为可用的存储系统。</summary>
     <title>6.5840 Lab 4：基于 Raft 的容错 KV 存储实现笔记</title>
-    <updated>2026-12-08T02:35:58.990Z</updated>
+    <updated>2026-12-11T03:33:27.726Z</updated>
   </entry>
   <entry>
     <author>
@@ -317,7 +317,7 @@
     <published>2026-07-16T09:17:46.000Z</published>
     <summary>以「滑动窗口最大值」为例，讲解单调队列如何维护滑动窗口内的单调性，把暴力枚举的 O(n²) 优化到 O(n)，并梳理单调队列与单调栈在应用场景上的区别。</summary>
     <title>单调队列</title>
-    <updated>2026-12-08T02:35:59.113Z</updated>
+    <updated>2026-12-11T03:33:27.944Z</updated>
   </entry>
   <entry>
     <author>
@@ -334,7 +334,7 @@
     <published>2026-07-16T09:11:09.000Z</published>
     <summary>以「最长回文子序列」等经典题目切入，讲解区间动态规划的核心套路——「选或不选」、从两侧向内缩小问题规模，定义 dfs(i,j) 表示区间 [i,j] 的最优解，并演示如何把问题转化为最长公共子序列或直接做区间递推求解。</summary>
     <title>区间DP</title>
-    <updated>2026-12-08T02:35:59.076Z</updated>
+    <updated>2026-12-11T03:33:27.944Z</updated>
   </entry>
   <entry>
     <author>
@@ -350,7 +350,7 @@
     <published>2026-07-09T00:00:00.000Z</published>
     <summary>系统讲解 Raft 一致性协议的完整实现。围绕「多副本如何按相同顺序执行相同命令」这一核心问题，深入领导者的选举、日志复制、状态机提交等关键环节，解释为什么客户端请求只能发给 Leader、如何保证线性一致性，是理解分布式共识算法的重要一讲。</summary>
     <title>6.5840 Lab 3：Raft 实现笔记</title>
-    <updated>2026-12-08T02:35:58.984Z</updated>
+    <updated>2026-12-11T03:33:27.724Z</updated>
   </entry>
   <entry>
     <author>
@@ -366,6 +366,6 @@
     <published>2026-07-01T00:00:00.000Z</published>
     <summary>在不可靠通信环境（丢包、乱序、延迟）下实现单机 Key/Value 服务。核心挑战是保证 Put 操作至多执行一次（at-most-once）与所有操作的线性一致性（linearizable）。文章拆解 Clerk 客户端与 Server 的交互流程、请求去重机制与 RPC 语义，为后续基于 Raft 的容错存储打下基础。</summary>
     <title>6.5840 Lab 2：单机 Key/Value Server 实现笔记</title>
-    <updated>2026-12-08T02:35:58.976Z</updated>
+    <updated>2026-12-11T03:33:27.724Z</updated>
   </entry>
 </feed>
