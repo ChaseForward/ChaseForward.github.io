@@ -18,6 +18,16 @@ array<int, 5> arr = {}; // 空列表执行零初始化
 int arr[9] = {}; // 普通数组执行零初始化
 ```
 
+```C++
+vector<int> path;
+path.reserve(10);
+
+cout << path.size();     // 0
+cout << path.capacity(); // 至少为 10
+```
+
+`reserve(n)` 的作用是：提前分配至少能够容纳 n 个元素的内存，但不增加 vector 的元素数量，也不初始化元素。
+
 # `sort` 自定义排序的方法
 1. `lambda` 表达式
 ```cpp
@@ -74,3 +84,17 @@ auto dfs = [&](auto&& dfs, int x, int depth) {
 };
 dfs(dfs, 0, 0);
 ```
+
+
+# cpp语法相关
+## std::function
+本质是函数包装器，内部存一个可调用的对象，对外提供统一的接口实现，底层:
+- 缓冲区(小对象优化，捕获少的，直接放在这里，多的就堆上开辟)
+- 存3个函数指针(invoke、clone、destroy)
+- invoke负责调用对象
+
+调用路径为`std::function::operator()` → 调用 invoke 指针 → invoke 再去调用 lambda 的 `operator()`
+所以存在间接调用开销。
+
+## lambda函数
+本质是编译器自动生成了一个匿名的类，重载了operator()，被捕获的变量，成为这个类的成员变量

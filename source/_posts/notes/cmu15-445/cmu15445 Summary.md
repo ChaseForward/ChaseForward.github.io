@@ -233,6 +233,7 @@ SELECT colA, MIN(colB) FROM __mock_table_1 GROUP BY colA HAVING MAX(colB) > 10;
 
 注意：聚合和核心标志是**聚合函数**，聚合不一定有 group by 子句。
 ##### 3.5.4.1 数据太多哈希表放不下怎么办？
+分批处理
 #### 3.5.5 nested_loop_join、nested_index_loop_join、 hash_join 有什么区别？
 ```mysql
 # nested_loop_join
