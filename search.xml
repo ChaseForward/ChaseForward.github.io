@@ -542,44 +542,6 @@ lastApplied 表示 leader 已经执行了的最后一个日志的索引。而每
       </tags>
   </entry>
   <entry>
-    <title>multi-raft</title>
-    <url>/2026/10/30/notes/6-5840/multi-raft/</url>
-    <content><![CDATA[<h1>multi-raft</h1>
-<h2 id="为什么需要？或者说-raft-存在的问题？">为什么需要？或者说 raft 存在的问题？</h2>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">   C[客户端] --&gt; L[Raft Leader]</span><br><span class="line">   L --&gt; F1[Follower 1]</span><br><span class="line">   L --&gt; F2[Follower 2]</span><br><span class="line">   L --&gt; F3[Follower 3]</span><br><span class="line">   classDef leader fill:#dbeafe,stroke:#2563eb,color:#111827</span><br><span class="line">   class L leader</span><br></pre></td></tr></table></figure>
-<p>这是一个典型的 Raft Group：</p>
-<ul>
-<li>Leader 接收写请求。</li>
-<li>Leader 将操作记录到日志，并复制给 Follower。</li>
-<li>日志复制到多数节点后，可以提交。</li>
-<li>各节点按照日志顺序应用操作。</li>
-</ul>
-<p>对于三个节点的 Raft Group，通常需要至少两个节点确认日志，才能提交。</p>
-<p>问题在于：这个 Group 中所有写操作都需要经过同一个 Leader，并且需要遵守同一条日志的顺序。</p>
-<p>假设数据库有 1 TB 数据，全部由一个 Raft Group 管理，那么即使集群有 20 台机器，写请求也可能受到单个 Leader 的 CPU、网络带宽和日志处理能力限制。</p>
-<h2 id="multi-raft-的解决思路？">multi-raft 的解决思路？</h2>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    C[客户端] --&gt; DB[分布式数据库]</span><br><span class="line">    DB --&gt; G1[Raft Group 1]</span><br><span class="line">    DB --&gt; G2[Raft Group 2]</span><br><span class="line">    DB --&gt; G3[Raft Group 3]</span><br><span class="line">    G1 --&gt; A[Leader A]</span><br><span class="line">    G2 --&gt; B[Leader B]</span><br><span class="line">    G3 --&gt; C1[Leader C]</span><br><span class="line">    classDef leader fill:#dbeafe,stroke:#2563eb,color:#111827</span><br><span class="line">    class A,B,C1 leader</span><br><span class="line"></span><br></pre></td></tr></table></figure>
-<p>每个 Group 独立进行日志复制、选举和提交。<br>
-例如：</p>
-<ul>
-<li>Group 1 的 Leader 在节点 A。</li>
-<li>Group 2 的 Leader 在节点 B。</li>
-<li>Group 3 的 Leader 在节点 C。<br>
-三个 Group 可以同时处理写请求。</li>
-</ul>
-<p>这意味着，Multi-Raft 将一个共识组的串行处理能力，扩展成多个共识组的并行处理能力。</p>
-<p>需要注意：多个 Group 不一定要有不同的 Leader 所在节点。一个物理节点可以同时担任多个 Raft Group 的 Leader。</p>
-<p>multi-raft通过数据分片和多个独立leader，在一定程度上能够缓解单个raft group的性能瓶颈。</p>
-<p><img src="attachments/Pasted%20image%2020261027101014.png" alt=""></p>
-]]></content>
-      <categories>
-        <category>distributed-systems</category>
-      </categories>
-      <tags>
-        <tag>mit65840</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>6.5840 Summary</title>
     <url>/2026/10/30/notes/6-5840/6.5840%20Summary/</url>
     <content><![CDATA[<h1>B+Tree</h1>
@@ -699,6 +661,44 @@ wal保护的是 memtable 和 immutable memtable，这些还没有落盘为sst的
 <h1>Bitcask</h1>
 <p>一种基于 日志追加（Append-only Log）+ 内存哈希索引（In-memory Hash Index）的 KV 存储引擎。<br>
 [Practical Networked Applications in Rust](<a href="https://github.com/pingcap/talent-plan/tree/master/courses/rust">talent-plan/courses/rust at master · pingcap/talent-plan</a>)</p>
+]]></content>
+      <categories>
+        <category>distributed-systems</category>
+      </categories>
+      <tags>
+        <tag>mit65840</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>multi-raft</title>
+    <url>/2026/10/30/notes/6-5840/multi-raft/</url>
+    <content><![CDATA[<h1>multi-raft</h1>
+<h2 id="为什么需要？或者说-raft-存在的问题？">为什么需要？或者说 raft 存在的问题？</h2>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">   C[客户端] --&gt; L[Raft Leader]</span><br><span class="line">   L --&gt; F1[Follower 1]</span><br><span class="line">   L --&gt; F2[Follower 2]</span><br><span class="line">   L --&gt; F3[Follower 3]</span><br><span class="line">   classDef leader fill:#dbeafe,stroke:#2563eb,color:#111827</span><br><span class="line">   class L leader</span><br></pre></td></tr></table></figure>
+<p>这是一个典型的 Raft Group：</p>
+<ul>
+<li>Leader 接收写请求。</li>
+<li>Leader 将操作记录到日志，并复制给 Follower。</li>
+<li>日志复制到多数节点后，可以提交。</li>
+<li>各节点按照日志顺序应用操作。</li>
+</ul>
+<p>对于三个节点的 Raft Group，通常需要至少两个节点确认日志，才能提交。</p>
+<p>问题在于：这个 Group 中所有写操作都需要经过同一个 Leader，并且需要遵守同一条日志的顺序。</p>
+<p>假设数据库有 1 TB 数据，全部由一个 Raft Group 管理，那么即使集群有 20 台机器，写请求也可能受到单个 Leader 的 CPU、网络带宽和日志处理能力限制。</p>
+<h2 id="multi-raft-的解决思路？">multi-raft 的解决思路？</h2>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    C[客户端] --&gt; DB[分布式数据库]</span><br><span class="line">    DB --&gt; G1[Raft Group 1]</span><br><span class="line">    DB --&gt; G2[Raft Group 2]</span><br><span class="line">    DB --&gt; G3[Raft Group 3]</span><br><span class="line">    G1 --&gt; A[Leader A]</span><br><span class="line">    G2 --&gt; B[Leader B]</span><br><span class="line">    G3 --&gt; C1[Leader C]</span><br><span class="line">    classDef leader fill:#dbeafe,stroke:#2563eb,color:#111827</span><br><span class="line">    class A,B,C1 leader</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<p>每个 Group 独立进行日志复制、选举和提交。<br>
+例如：</p>
+<ul>
+<li>Group 1 的 Leader 在节点 A。</li>
+<li>Group 2 的 Leader 在节点 B。</li>
+<li>Group 3 的 Leader 在节点 C。<br>
+三个 Group 可以同时处理写请求。</li>
+</ul>
+<p>这意味着，Multi-Raft 将一个共识组的串行处理能力，扩展成多个共识组的并行处理能力。</p>
+<p>需要注意：多个 Group 不一定要有不同的 Leader 所在节点。一个物理节点可以同时担任多个 Raft Group 的 Leader。</p>
+<p>multi-raft通过数据分片和多个独立leader，在一定程度上能够缓解单个raft group的性能瓶颈。</p>
+<p><img src="attachments/Pasted%20image%2020261027101014.png" alt=""></p>
 ]]></content>
       <categories>
         <category>distributed-systems</category>
@@ -868,48 +868,6 @@ $$
       </tags>
   </entry>
   <entry>
-    <title>岛屿问题</title>
-    <url>/2026/10/25/notes/algorithm/%E5%B2%9B%E5%B1%BF%E9%97%AE%E9%A2%98/</url>
-    <content><![CDATA[<p>关于图遍历的问题，我们应该想到<code>bfs</code>和<code>dfs</code>两种基本算法。<br>
-其中，<code>dfs</code>的实现套路包括</p>
-<ul>
-<li>递归</li>
-<li>栈(模拟递归过程)</li>
-<li>迭代(进一步的优化)<br>
-<code>bfs</code>的实现套路一般是</li>
-<li>队列<br>
-什么时候用<code>dfs</code>，什么时候用<code>bfs</code>呢？需要做进一步的判断。<br>
-<a href="https://www.luogu.com.cn/problem/P1596">P1596 [USACO10OCT] Lake Counting S - 洛谷</a><br>
-例如这道题，初步判断递归栈会爆，所以改用<code>bfs</code>。</li>
-</ul>
-<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;bits/stdc++.h&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"><span class="keyword">using</span> position = pair&lt;<span class="type">int</span>, <span class="type">int</span>&gt;;</span><br><span class="line">vector&lt;array&lt;<span class="type">int</span>, 2&gt;&gt; dir = &#123;&#123;<span class="number">-1</span>, <span class="number">0</span>&#125;, &#123;<span class="number">-1</span>, <span class="number">1</span>&#125;, &#123;<span class="number">0</span>, <span class="number">1</span>&#125;, &#123;<span class="number">1</span>, <span class="number">1</span>&#125;, &#123;<span class="number">1</span>, <span class="number">0</span>&#125;, &#123;<span class="number">0</span>, <span class="number">-1</span>&#125;, &#123;<span class="number">1</span>, <span class="number">-1</span>&#125;, &#123;<span class="number">-1</span>, <span class="number">-1</span>&#125;&#125;;</span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="type">int</span> n, m;</span><br><span class="line">    cin &gt;&gt; n &gt;&gt; m;</span><br><span class="line">    cin.<span class="built_in">ignore</span>();</span><br><span class="line">    vector&lt;string&gt; g;</span><br><span class="line">    vector&lt;vector&lt;<span class="type">bool</span>&gt;&gt; <span class="built_in">vis</span>(n, <span class="built_in">vector</span>&lt;<span class="type">bool</span>&gt;(m));</span><br><span class="line">    string s;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; n; ++i) &#123;</span><br><span class="line">        <span class="built_in">getline</span>(cin, s);</span><br><span class="line">        g.<span class="built_in">emplace_back</span>(std::<span class="built_in">move</span>(s));</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">// solve: bfs</span></span><br><span class="line">    <span class="type">int</span> ans = <span class="number">0</span>;</span><br><span class="line">    std::function&lt;<span class="type">void</span>(<span class="type">int</span>, <span class="type">int</span>)&gt; bfs = [&amp;](<span class="type">int</span> i, <span class="type">int</span> j) &#123;</span><br><span class="line">        queue&lt;position&gt; q;</span><br><span class="line">        q.<span class="built_in">push</span>(&#123;i, j&#125;);</span><br><span class="line">        vis[i][j] = <span class="literal">true</span>;</span><br><span class="line">        <span class="keyword">while</span> (!q.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">            <span class="keyword">auto</span> cur = q.<span class="built_in">front</span>();</span><br><span class="line">            q.<span class="built_in">pop</span>();</span><br><span class="line">            <span class="type">int</span> x = cur.first;</span><br><span class="line">            <span class="type">int</span> y = cur.second;</span><br><span class="line">            <span class="keyword">for</span> (<span class="keyword">auto</span> delta: dir) &#123;</span><br><span class="line">                <span class="type">int</span> nx = x + delta[<span class="number">0</span>];</span><br><span class="line">                <span class="type">int</span> ny = y + delta[<span class="number">1</span>];</span><br><span class="line">                <span class="keyword">if</span> (nx &gt;= <span class="number">0</span> &amp;&amp; nx &lt; n &amp;&amp; ny &gt;= <span class="number">0</span> &amp;&amp; ny &lt; m &amp;&amp; g[nx][ny] == <span class="string">&#x27;W&#x27;</span> &amp;&amp; !vis[nx][ny]) &#123;</span><br><span class="line">                    q.<span class="built_in">push</span>(&#123;nx, ny&#125;);</span><br><span class="line">                    vis[nx][ny] = <span class="literal">true</span>;</span><br><span class="line">              &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; n; ++i) &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">0</span>; j &lt; m; ++j) &#123;</span><br><span class="line">            <span class="keyword">if</span> (g[i][j] == <span class="string">&#x27;W&#x27;</span> &amp;&amp; !vis[i][j]) &#123;</span><br><span class="line">                ans += <span class="number">1</span>;</span><br><span class="line">                <span class="built_in">bfs</span>(i, j);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    cout &lt;&lt; ans &lt;&lt; endl;</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<p>试想一下，为什么是在元素入队列的时候标记访问？<br>
-举个例子，{A和B和C都是邻居}。我们先访问A，B和C入队。<br>
-A出队，标记为true；访问B的时候，C已经入队了，但是因为我们没有在入队时打标记，所以访问B会导致C再一次入队。</p>
-<h1>相似的岛屿问题</h1>
-<p><a href="https://leetcode.cn/problems/number-of-closed-islands?envType=daily-question&amp;envId=2026-10-25">https://leetcode.cn/problems/number-of-closed-islands?envType=daily-question&amp;envId=2026-10-25</a></p>
-<h1>cpp语法相关</h1>
-<h2 id="std-function">std::function</h2>
-<p>本质是函数包装器，内部存一个可调用的对象，对外提供统一的接口实现，底层:</p>
-<ul>
-<li>缓冲区(小对象优化，捕获少的，直接放在这里，多的就堆上开辟)</li>
-<li>存3个函数指针(invoke、clone、destroy)</li>
-<li>invoke负责调用对象</li>
-</ul>
-<p>调用路径为<code>std::function::operator()</code> → 调用 invoke 指针 → invoke 再去调用 lambda 的 <code>operator()</code><br>
-所以存在间接调用开销。</p>
-<h2 id="lambda函数">lambda函数</h2>
-<p>本质是编译器自动生成了一个匿名的类，重载了operator()，被捕获的变量，成为这个类的成员变量。</p>
-]]></content>
-      <categories>
-        <category>algorithm</category>
-      </categories>
-      <tags>
-        <tag>algorithm</tag>
-        <tag>island</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>回溯</title>
     <url>/2026/08/11/notes/algorithm/%E5%9B%9E%E6%BA%AF/</url>
     <content><![CDATA[<h1>回溯</h1>
@@ -1060,6 +1018,38 @@ $$</p>
       <tags>
         <tag>algorithm</tag>
         <tag>backtracking</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>岛屿问题</title>
+    <url>/2026/10/25/notes/algorithm/%E5%B2%9B%E5%B1%BF%E9%97%AE%E9%A2%98/</url>
+    <content><![CDATA[<p>关于图遍历的问题，我们应该想到<code>bfs</code>和<code>dfs</code>两种基本算法。<br>
+其中，<code>dfs</code>的实现套路包括</p>
+<ul>
+<li>递归</li>
+<li>栈(模拟递归过程)</li>
+<li>迭代(进一步的优化)<br>
+<code>bfs</code>的实现套路一般是</li>
+<li>队列<br>
+什么时候用<code>dfs</code>，什么时候用<code>bfs</code>呢？<br>
+<code>bfs</code> 一般用于求最短路的问题。<br>
+需要做进一步的判断。<br>
+<a href="https://www.luogu.com.cn/problem/P1596">P1596 [USACO10OCT] Lake Counting S - 洛谷</a><br>
+例如这道题，初步判断递归栈会爆，所以改用<code>bfs</code>。</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;bits/stdc++.h&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"><span class="keyword">using</span> position = pair&lt;<span class="type">int</span>, <span class="type">int</span>&gt;;</span><br><span class="line">vector&lt;array&lt;<span class="type">int</span>, 2&gt;&gt; dir = &#123;&#123;<span class="number">-1</span>, <span class="number">0</span>&#125;, &#123;<span class="number">-1</span>, <span class="number">1</span>&#125;, &#123;<span class="number">0</span>, <span class="number">1</span>&#125;, &#123;<span class="number">1</span>, <span class="number">1</span>&#125;, &#123;<span class="number">1</span>, <span class="number">0</span>&#125;, &#123;<span class="number">0</span>, <span class="number">-1</span>&#125;, &#123;<span class="number">1</span>, <span class="number">-1</span>&#125;, &#123;<span class="number">-1</span>, <span class="number">-1</span>&#125;&#125;;</span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="type">int</span> n, m;</span><br><span class="line">    cin &gt;&gt; n &gt;&gt; m;</span><br><span class="line">    cin.<span class="built_in">ignore</span>();</span><br><span class="line">    vector&lt;string&gt; g;</span><br><span class="line">    vector&lt;vector&lt;<span class="type">bool</span>&gt;&gt; <span class="built_in">vis</span>(n, <span class="built_in">vector</span>&lt;<span class="type">bool</span>&gt;(m));</span><br><span class="line">    string s;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; n; ++i) &#123;</span><br><span class="line">        <span class="built_in">getline</span>(cin, s);</span><br><span class="line">        g.<span class="built_in">emplace_back</span>(std::<span class="built_in">move</span>(s));</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">// solve: bfs</span></span><br><span class="line">    <span class="type">int</span> ans = <span class="number">0</span>;</span><br><span class="line">    std::function&lt;<span class="type">void</span>(<span class="type">int</span>, <span class="type">int</span>)&gt; bfs = [&amp;](<span class="type">int</span> i, <span class="type">int</span> j) &#123;</span><br><span class="line">        queue&lt;position&gt; q;</span><br><span class="line">        q.<span class="built_in">push</span>(&#123;i, j&#125;);</span><br><span class="line">        vis[i][j] = <span class="literal">true</span>;</span><br><span class="line">        <span class="keyword">while</span> (!q.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">            <span class="keyword">auto</span> cur = q.<span class="built_in">front</span>();</span><br><span class="line">            q.<span class="built_in">pop</span>();</span><br><span class="line">            <span class="type">int</span> x = cur.first;</span><br><span class="line">            <span class="type">int</span> y = cur.second;</span><br><span class="line">            <span class="keyword">for</span> (<span class="keyword">auto</span> delta: dir) &#123;</span><br><span class="line">                <span class="type">int</span> nx = x + delta[<span class="number">0</span>];</span><br><span class="line">                <span class="type">int</span> ny = y + delta[<span class="number">1</span>];</span><br><span class="line">                <span class="keyword">if</span> (nx &gt;= <span class="number">0</span> &amp;&amp; nx &lt; n &amp;&amp; ny &gt;= <span class="number">0</span> &amp;&amp; ny &lt; m &amp;&amp; g[nx][ny] == <span class="string">&#x27;W&#x27;</span> &amp;&amp; !vis[nx][ny]) &#123;</span><br><span class="line">                    q.<span class="built_in">push</span>(&#123;nx, ny&#125;);</span><br><span class="line">                    vis[nx][ny] = <span class="literal">true</span>;</span><br><span class="line">              &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; n; ++i) &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">0</span>; j &lt; m; ++j) &#123;</span><br><span class="line">            <span class="keyword">if</span> (g[i][j] == <span class="string">&#x27;W&#x27;</span> &amp;&amp; !vis[i][j]) &#123;</span><br><span class="line">                ans += <span class="number">1</span>;</span><br><span class="line">                <span class="built_in">bfs</span>(i, j);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    cout &lt;&lt; ans &lt;&lt; endl;</span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>试想一下，为什么是在元素入队列的时候标记访问？<br>
+举个例子，{A和B和C都是邻居}。我们先访问A，B和C入队。<br>
+A出队，标记为true；访问B的时候，C已经入队了，但是因为我们没有在入队时打标记，所以访问B会导致C再一次入队。</p>
+<h1>相似的岛屿问题</h1>
+<p><a href="https://leetcode.cn/problems/number-of-closed-islands?envType=daily-question&amp;envId=2026-10-25">https://leetcode.cn/problems/number-of-closed-islands?envType=daily-question&amp;envId=2026-10-25</a></p>
+]]></content>
+      <categories>
+        <category>algorithm</category>
+      </categories>
+      <tags>
+        <tag>algorithm</tag>
+        <tag>island</tag>
       </tags>
   </entry>
   <entry>
@@ -2182,6 +2172,7 @@ mfu_ghost</p>
 <p>聚合执行器在 init() 接口中会初始化一张哈希表和用于遍历这张哈希表的迭代器，这张哈希表通常是对 group by 子句后面跟着的列名对应的值，做哈希。</p>
 <p>注意：聚合和核心标志是<strong>聚合函数</strong>，聚合不一定有 group by 子句。</p>
 <h5 id="3-5-4-1-数据太多哈希表放不下怎么办？">3.5.4.1 数据太多哈希表放不下怎么办？</h5>
+<p>分批处理</p>
 <h4 id="3-5-5-nested-loop-join、nested-index-loop-join、-hash-join-有什么区别？">3.5.5 nested_loop_join、nested_index_loop_join、 hash_join 有什么区别？</h4>
 <figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line"># nested_loop_join</span><br><span class="line">SELECT * FROM __mock_table_1, __mock_table_3 WHERE colA = colE;</span><br><span class="line">SELECT * FROM t1 JOIN t2 ON t1.id = t2.id;</span><br></pre></td></tr></table></figure>
 <p><code>nested_loop_join</code> 是嵌套循环连接，<br>
@@ -2245,6 +2236,8 @@ T1 提交前 VerifyTxn：old_match(true) vs new_match(false) → 冲突！回滚
     <content><![CDATA[<h1><code>array</code> (cpp14引入)如何申请固定大小的数组并初始化？</h1>
 <p><code>std::array</code> 是<strong>固定大小</strong>的栈上数组（必须在<strong>编译期确定大小</strong>）。</p>
 <figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line">array&lt;<span class="type">int</span>, 5&gt; arr = &#123;&#125;; <span class="comment">// 空列表执行零初始化</span></span><br><span class="line"><span class="type">int</span> arr[<span class="number">9</span>] = &#123;&#125;; <span class="comment">// 普通数组执行零初始化</span></span><br></pre></td></tr></table></figure>
+<figure class="highlight c++"><table><tr><td class="code"><pre><span class="line">vector&lt;<span class="type">int</span>&gt; path;</span><br><span class="line">path.<span class="built_in">reserve</span>(<span class="number">10</span>);</span><br><span class="line"></span><br><span class="line">cout &lt;&lt; path.<span class="built_in">size</span>();     <span class="comment">// 0</span></span><br><span class="line">cout &lt;&lt; path.<span class="built_in">capacity</span>(); <span class="comment">// 至少为 10</span></span><br></pre></td></tr></table></figure>
+<p><code>reserve(n)</code> 的作用是：提前分配至少能够容纳 n 个元素的内存，但不增加 vector 的元素数量，也不初始化元素。</p>
 <h1><code>sort</code> 自定义排序的方法</h1>
 <ol>
 <li><code>lambda</code> 表达式</li>
@@ -2269,6 +2262,18 @@ T1 提交前 VerifyTxn：old_match(true) vs new_match(false) → 冲突！回滚
 所以使用时如果存在<strong>递归调用</strong>，注意提前声明好返回类型。</p>
 <p><code>C++20</code></p>
 <figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="keyword">auto</span> dfs = [&amp;](<span class="keyword">auto</span>&amp;&amp; dfs, <span class="type">int</span> x, <span class="type">int</span> depth) &#123;</span><br><span class="line">	<span class="built_in">dfs</span>(dfs, x, depth);</span><br><span class="line">&#125;;</span><br><span class="line"><span class="built_in">dfs</span>(dfs, <span class="number">0</span>, <span class="number">0</span>);</span><br></pre></td></tr></table></figure>
+<h1>cpp语法相关</h1>
+<h2 id="std-function">std::function</h2>
+<p>本质是函数包装器，内部存一个可调用的对象，对外提供统一的接口实现，底层:</p>
+<ul>
+<li>缓冲区(小对象优化，捕获少的，直接放在这里，多的就堆上开辟)</li>
+<li>存3个函数指针(invoke、clone、destroy)</li>
+<li>invoke负责调用对象</li>
+</ul>
+<p>调用路径为<code>std::function::operator()</code> → 调用 invoke 指针 → invoke 再去调用 lambda 的 <code>operator()</code><br>
+所以存在间接调用开销。</p>
+<h2 id="lambda函数">lambda函数</h2>
+<p>本质是编译器自动生成了一个匿名的类，重载了operator()，被捕获的变量，成为这个类的成员变量</p>
 ]]></content>
       <categories>
         <category>cpp</category>
@@ -2488,61 +2493,6 @@ $$<br>
 <li><code>const_cast</code>用于添加或移除对象的 <code>const</code> 属性，不改变对象的实际类型。</li>
 <li><code>reinterpret_cast</code>将对象按另一种类型重新解释，风险最高，用于底层开发。</li>
 </ul>
-<p>关于智能指针</p>
-]]></content>
-      <categories>
-        <category>cpp</category>
-      </categories>
-      <tags>
-        <tag>cpp</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>关于移动语义</title>
-    <url>/2026/06/22/notes/cpp/%E5%85%B3%E4%BA%8E%E7%A7%BB%E5%8A%A8%E8%AF%AD%E4%B9%89/</url>
-    <content><![CDATA[<h1>关于移动语义和 <code>std::move()</code></h1>
-<h2 id="Background">Background</h2>
-<p>今天面试遇到一位心善的面试官，问了我一些关于 cpp 基础的问题，其中就包括 <strong>移动语义</strong> 和 <code>std::move()</code> 函数的具体实现。如果你同样是 cpper，且同样对这部分确实不太清楚，那么不妨和我一起来看看。</p>
-<h2 id="Question-1">Question 1</h2>
-<p>cpp11 为什么要引入 <strong>移动语义</strong>？或者说，<strong>移动语义</strong> 解决了什么问题？</p>
-<h2 id="Answer-1">Answer 1</h2>
-<p>先来看这样一段代码</p>
-<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">foo</span><span class="params">()</span> </span>&#123;</span><br><span class="line">  std::vector&lt;<span class="type">int</span>&gt; temp = &#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line">  <span class="keyword">return</span> temp;</span><br><span class="line">&#125;</span><br><span class="line">std::vector&lt;<span class="type">int</span>&gt; v = <span class="built_in">foo</span>();</span><br></pre></td></tr></table></figure>
-<p>试想一下，如果没有 <strong>移动语义</strong>，那么在调用<code>foo()</code>这个函数的过程中，最坏情况下会发生什么事情呢？</p>
-<ol>
-<li>在函数执行期间，temp 是函数内栈上 vector 对象，内部数据缓冲区分配在堆上；</li>
-<li>return temp: 触发拷贝构造，创建临时 vector 拷贝:</li>
-</ol>
-<ul>
-<li>新临时对象单独申请一块堆内存:</li>
-<li>把 temp 堆里的 <code>1,2,3</code> 完整拷贝到新堆内存:</li>
-</ul>
-<ol start="3">
-<li>函数结束，局部 temp 析构: 释放它自己那块堆内存</li>
-<li>v = foo(): 再用 拷贝构造 把临时 vector 复制给 v，又新开堆内存、拷贝元素</li>
-<li>语句执行结束，返回值临时析构，释放堆内存</li>
-</ol>
-<p>可以看到，如果没有 <strong>移动语义</strong>， 那么这段代码发生了两次堆内存分配、两次元素拷贝、两次堆内存释放，效率极低。</p>
-<p>因此，<strong>移动语义</strong> 的提出，是为了避免不必要的 <strong>深拷贝</strong>，减少堆内存分配 / 释放的开销。</p>
-<h2 id="Question-2">Question 2</h2>
-<p><code>std::move()</code>做了什么事？</p>
-<h2 id="Answer-2">Answer 2</h2>
-<p>下面是我复制粘贴的 <code>std::move</code> 源码，看上去短短几行，但是其中大有文章。</p>
-<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> *  @brief  Convert a value to an rvalue.</span></span><br><span class="line"><span class="comment"> *  @param  __t  A thing of arbitrary type.</span></span><br><span class="line"><span class="comment"> *  @return The parameter cast to an rvalue-reference to allow moving it.</span></span><br><span class="line"><span class="comment"> *  @since C++11</span></span><br><span class="line"><span class="comment">*/</span></span><br><span class="line"><span class="keyword">template</span>&lt;<span class="keyword">typename</span> _Tp&gt;</span><br><span class="line">  __nodiscard__,__gnu__::__always_inline__</span><br><span class="line">  <span class="keyword">constexpr</span> <span class="keyword">typename</span> std::remove_reference&lt;_Tp&gt;::<span class="function">type&amp;&amp;</span></span><br><span class="line"><span class="function">  <span class="title">move</span><span class="params">(_Tp&amp;&amp; <span class="type">__t</span>)</span> <span class="keyword">noexcept</span></span></span><br><span class="line"><span class="function">  </span>&#123; <span class="keyword">return</span> <span class="keyword">static_cast</span>&lt;<span class="keyword">typename</span> std::remove_reference&lt;_Tp&gt;::type&amp;&amp;&gt;(<span class="type">__t</span>); &#125;</span><br></pre></td></tr></table></figure>
-<p>先看描述: 这个模版函数可以将一个左值转换为一个右值，返回值是一个允许移动的右值引用。</p>
-<p>再看函数体，主要关注 <code>static_cast</code> 这个转换操作，可以看出做的是类型转换。</p>
-<p>因此，得出结论: <code>std::move()</code> 这个函数本身并不移动任何数据，也不修改内存，更不会释放任何资源。</p>
-<p>它只做一件事——类型转换。</p>
-<p>它只是将一个左值(或右值)强制转换为一个右值引用。</p>
-<p>仅此而已。</p>
-<p>那么新的问题来了，真正的“移动操作”是在哪里发生的？</p>
-<p>答案是：真正的&quot;移动&quot;操作发生在移动构造函数或移动赋值运算符中，这些函数接收右值引用参数后，然后才会去&quot;偷&quot;资源（指针交换、置空源对象等）。</p>
-<p>ok，今天的分享就到这里，你如果你觉得有用的话，欢迎点赞/收藏/关注，我们下期再见！</p>
-<h2 id="Summary">Summary</h2>
-<ol>
-<li><code>std::move()</code> 函数只做一件事——类型转换。它只将一个左值(或右值)强制转换为一个右值引用。真正的移动操作发生在移动构造函数或移动赋值运算符中。</li>
-<li>移动语义的提出主要是为了减少不必要的深拷贝，降低内存重复分配/释放的开销。</li>
-</ol>
 <p>关于智能指针</p>
 ]]></content>
       <categories>
@@ -2789,6 +2739,952 @@ $$<br>
       </categories>
       <tags>
         <tag>cpp</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>关于移动语义</title>
+    <url>/2026/06/22/notes/cpp/%E5%85%B3%E4%BA%8E%E7%A7%BB%E5%8A%A8%E8%AF%AD%E4%B9%89/</url>
+    <content><![CDATA[<h1>关于移动语义和 <code>std::move()</code></h1>
+<h2 id="Background">Background</h2>
+<p>今天面试遇到一位心善的面试官，问了我一些关于 cpp 基础的问题，其中就包括 <strong>移动语义</strong> 和 <code>std::move()</code> 函数的具体实现。如果你同样是 cpper，且同样对这部分确实不太清楚，那么不妨和我一起来看看。</p>
+<h2 id="Question-1">Question 1</h2>
+<p>cpp11 为什么要引入 <strong>移动语义</strong>？或者说，<strong>移动语义</strong> 解决了什么问题？</p>
+<h2 id="Answer-1">Answer 1</h2>
+<p>先来看这样一段代码</p>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">foo</span><span class="params">()</span> </span>&#123;</span><br><span class="line">  std::vector&lt;<span class="type">int</span>&gt; temp = &#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line">  <span class="keyword">return</span> temp;</span><br><span class="line">&#125;</span><br><span class="line">std::vector&lt;<span class="type">int</span>&gt; v = <span class="built_in">foo</span>();</span><br></pre></td></tr></table></figure>
+<p>试想一下，如果没有 <strong>移动语义</strong>，那么在调用<code>foo()</code>这个函数的过程中，最坏情况下会发生什么事情呢？</p>
+<ol>
+<li>在函数执行期间，temp 是函数内栈上 vector 对象，内部数据缓冲区分配在堆上；</li>
+<li>return temp: 触发拷贝构造，创建临时 vector 拷贝:</li>
+</ol>
+<ul>
+<li>新临时对象单独申请一块堆内存:</li>
+<li>把 temp 堆里的 <code>1,2,3</code> 完整拷贝到新堆内存:</li>
+</ul>
+<ol start="3">
+<li>函数结束，局部 temp 析构: 释放它自己那块堆内存</li>
+<li>v = foo(): 再用 拷贝构造 把临时 vector 复制给 v，又新开堆内存、拷贝元素</li>
+<li>语句执行结束，返回值临时析构，释放堆内存</li>
+</ol>
+<p>可以看到，如果没有 <strong>移动语义</strong>， 那么这段代码发生了两次堆内存分配、两次元素拷贝、两次堆内存释放，效率极低。</p>
+<p>因此，<strong>移动语义</strong> 的提出，是为了避免不必要的 <strong>深拷贝</strong>，减少堆内存分配 / 释放的开销。</p>
+<h2 id="Question-2">Question 2</h2>
+<p><code>std::move()</code>做了什么事？</p>
+<h2 id="Answer-2">Answer 2</h2>
+<p>下面是我复制粘贴的 <code>std::move</code> 源码，看上去短短几行，但是其中大有文章。</p>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> *  @brief  Convert a value to an rvalue.</span></span><br><span class="line"><span class="comment"> *  @param  __t  A thing of arbitrary type.</span></span><br><span class="line"><span class="comment"> *  @return The parameter cast to an rvalue-reference to allow moving it.</span></span><br><span class="line"><span class="comment"> *  @since C++11</span></span><br><span class="line"><span class="comment">*/</span></span><br><span class="line"><span class="keyword">template</span>&lt;<span class="keyword">typename</span> _Tp&gt;</span><br><span class="line">  __nodiscard__,__gnu__::__always_inline__</span><br><span class="line">  <span class="keyword">constexpr</span> <span class="keyword">typename</span> std::remove_reference&lt;_Tp&gt;::<span class="function">type&amp;&amp;</span></span><br><span class="line"><span class="function">  <span class="title">move</span><span class="params">(_Tp&amp;&amp; <span class="type">__t</span>)</span> <span class="keyword">noexcept</span></span></span><br><span class="line"><span class="function">  </span>&#123; <span class="keyword">return</span> <span class="keyword">static_cast</span>&lt;<span class="keyword">typename</span> std::remove_reference&lt;_Tp&gt;::type&amp;&amp;&gt;(<span class="type">__t</span>); &#125;</span><br></pre></td></tr></table></figure>
+<p>先看描述: 这个模版函数可以将一个左值转换为一个右值，返回值是一个允许移动的右值引用。</p>
+<p>再看函数体，主要关注 <code>static_cast</code> 这个转换操作，可以看出做的是类型转换。</p>
+<p>因此，得出结论: <code>std::move()</code> 这个函数本身并不移动任何数据，也不修改内存，更不会释放任何资源。</p>
+<p>它只做一件事——类型转换。</p>
+<p>它只是将一个左值(或右值)强制转换为一个右值引用。</p>
+<p>仅此而已。</p>
+<p>那么新的问题来了，真正的“移动操作”是在哪里发生的？</p>
+<p>答案是：真正的&quot;移动&quot;操作发生在移动构造函数或移动赋值运算符中，这些函数接收右值引用参数后，然后才会去&quot;偷&quot;资源（指针交换、置空源对象等）。</p>
+<p>ok，今天的分享就到这里，你如果你觉得有用的话，欢迎点赞/收藏/关注，我们下期再见！</p>
+<h2 id="Summary">Summary</h2>
+<ol>
+<li><code>std::move()</code> 函数只做一件事——类型转换。它只将一个左值(或右值)强制转换为一个右值引用。真正的移动操作发生在移动构造函数或移动赋值运算符中。</li>
+<li>移动语义的提出主要是为了减少不必要的深拷贝，降低内存重复分配/释放的开销。</li>
+</ol>
+<p>关于智能指针</p>
+]]></content>
+      <categories>
+        <category>cpp</category>
+      </categories>
+      <tags>
+        <tag>cpp</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>20261208</title>
+    <url>/2026/12/14/notes/internship/20261208/</url>
+    <content><![CDATA[<h1>点和边是怎么存入RocksDB的？</h1>
+<blockquote>
+<p>RocksDB是一种存储引擎，它负责将kv持久化到磁盘，并提供高效的读写能力。</p>
+</blockquote>
+<p>举个实际的例子。<br>
+一个点的标签叫做<code>People</code>，这个<code>People</code>有很多属性，例如说<code>name</code>，<code>age</code>等等。<br>
+这个点有一个实例，例如说<code>张三今年19岁</code>。</p>
+<p>在分配标签的时候，<code>People</code>被映射了一个<code>id</code>号；<br>
+每个实例点，又被分配一个<code>inner_id</code>。<br>
+所以一个点的<code>key</code>就是</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">[kind][id][inner_id]</span><br></pre></td></tr></table></figure>
+<p>其中，<code>kind</code>就是类型，类型包括点、入边、出边。</p>
+<p>类似地，边的<code>key</code></p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">// 起点</span><br><span class="line">[kind][label_id][起点的label_id][起点的inner_id][终点的label_id][终点的inner_id][inner_id]</span><br><span class="line">// 终点</span><br><span class="line">[kind][label_id][终点的label_id][终点的inner_id][起点的label_id][起点的inner_id][inner_id]</span><br></pre></td></tr></table></figure>
+<p>？为什么一条边要存两份<br>
+举个例子，我们想知道小红都认识谁，因此我们可以扫描起点是小红的出边；</p>
+<blockquote>
+<p>在 <code>sstable</code> 中，默认按照前缀排序，因此像上述这样扫描，扫描的是连续的一段。</p>
+</blockquote>
+<p>但是如果说我们想知道谁认识小红，那我们就可以扫描终点是小红的入边。<br>
+好处是方便双向扫，坏处就是存储要翻倍。</p>
+<h1>数据是怎么分片的？</h1>
+<p>？为什么需要分片？<br>
+原因是一台机器的存储和计算能力有限。我们为了更好的性能，所以我们图库选择存算分离的架构(好处是支持单维度的扩展，例如说存储资源不够了，我们可以单独扩展存储)。<br>
+正是因为一台机器的存储空间有限，所以我们希望对数据进行分片，分给多台机器。</p>
+<p>？怎么分片<br>
+分片数是在建图时就确定好的。<br>
+上面说到，每个点实例都有自己的<code>inner_id</code>，我们通过对这个<code>inner_id</code>取模，从而确定这个点落到哪个分片。<br>
+出边跟着起始点，入边跟着终点。</p>
+<blockquote>
+<p>这样分片的好处是：找小红认识谁，只需要请求小红所在的这个分片出边；找谁认识小红，只需要请求小红所在的这个分片的入边。</p>
+</blockquote>
+<p>同一条边的两份可能落在不同的机器上面。</p>
+<p>？设计的缺点<br>
+例如我要查询A的出边的终点叫什么名字(属性)。<br>
+所以我就要请求A的分片，找到这条出边的终点是谁，然后再次请求这个终点所在的分片，找到它的属性。所以这时至少两跳查询。</p>
+<h1>一个分片的多副本怎么保持一致性？</h1>
+<p>？为什么需要多副本<br>
+一个机器挂了，这个机器上的副本就都无了。所以要存多份。</p>
+<p>保持一致性，一个简单的做法是，客户端给多副本同时发起请求，例如说A，B两个副本，1个写入成功，1个写入失败，于是再次读的时候出现了数据的不一致性，很难判断以谁为准。</p>
+<p>因此，需要一种保持一致性的机制。</p>
+<h2 id="链式复制">链式复制</h2>
+<p>将副本排成一条链。<br>
+每个节点记住自己的前驱和后继。<br>
+写请求只发给头节点。<br>
+尾节点不断拉高<code>commit_index</code>的水位。</p>
+<h3 id="head挂了怎么办？">head挂了怎么办？</h3>
+<p>后继节点一定有最新的日志，所以补位。链式复制只保证副本的一致性，所以还需要一个第三者<code>meta</code>来维持链。</p>
+<blockquote>
+<p>每个节点都会定期向 <code>meta</code>发送自己的心跳，<code>meta</code>维护着链式的拓扑结构。</p>
+</blockquote>
+<h3 id="读从哪里读？">读从哪里读？</h3>
+<p>读请求可以发给任意一个节点。如何保证读的数据是干净的？<br>
+只要保证链上的这个节点在处理读请求到来的时候，这个commit_index(已提交)及之前的日志应用到本机，就可以读。</p>
+<h3 id="新副本怎么加入链？learner">新副本怎么加入链？<code>learner</code></h3>
+<p>如果有个新的副本想加入某个<code>shard</code>的链，那么能不能让他直接放在链头或者链尾呢？–不可以。一方面，它没有最新的日志，所以没有资格做链头；另一方面，它也不能直接做链尾，原因是链尾负责不断拉高<code>commit index</code>的水位。么它需要先同步日志，追赶原先的那个链尾的进度。</p>
+<p>所以这里的设计上，要求新的节点以<code>learner</code>的身份先跟着某个节点把进度追平。</p>
+<h3 id="为什么cr需要负载均衡？">为什么<code>cr</code>需要负载均衡？</h3>
+<p>原因是只有头节点负责处理写请求。写请求一多头节点就挂了。所以要适当地将写请求分担给其他的机器。<br>
+<code>meta</code>记录每个机器担任头结点的次数。</p>
+<p>？什么时候算不均衡呢<br>
+计算每个机器期望担任头结点的次数$\approx$头结点总数/机器数<br>
+上限=平均值*1.2 下限=平均值*0.8<br>
+一有机器超过上限或低于下限，就不均衡</p>
+<p>？不均衡的时候怎么做<br>
+找到这条链，交换他们在链上的位置。</p>
+<h1>事务</h1>
+<p>事务执行期间，写入只进缓存。<br>
+提交时，把读过的范围和要写的内容一起交给resolver`</p>
+]]></content>
+      <categories>
+        <category>notes</category>
+      </categories>
+      <tags>
+        <tag>algorithm</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>AtlasGraph</title>
+    <url>/2026/12/14/notes/internship/AtlasGraph/</url>
+    <content><![CDATA[<h1>相比于传统的关系型数据库，图数据库有什么优势？</h1>
+<p>举个简单的例子</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">-- 关系表</span><br><span class="line">CREATE TABLE friends (</span><br><span class="line">    user_id INT,</span><br><span class="line">    friend_id INT,</span><br><span class="line">    PRIMARY KEY (user_id, friend_id)</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+<p>在表中查询一个用户的朋友，简单select</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">-- 查询用户A（假设ID=1）的所有朋友</span><br><span class="line">SELECT friend_id </span><br><span class="line">FROM friends </span><br><span class="line">WHERE user_id = 1;</span><br></pre></td></tr></table></figure>
+<p>查询朋友的朋友,需要join一次，也还行</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">-- 查询用户A（ID=1）的朋友的朋友</span><br><span class="line">SELECT DISTINCT f2.friend_id </span><br><span class="line">FROM friends f1</span><br><span class="line">JOIN friends f2 ON f1.friend_id = f2.user_id</span><br><span class="line">WHERE f1.user_id = 1 </span><br><span class="line">  AND f2.friend_id != 1; -- 排除A自己</span><br></pre></td></tr></table></figure>
+<p>解释一下：</p>
+<p>查询朋友的朋友，需要将一张表复制两份，做内连接。<br>
+大致的执行流程是先从 f1 中找到 user_id=1 的行，然后如果是 nested-loop，那么就对f1筛选出的每一行，根据on条件扫描f2，最后才执行 where 子句的最后一个条件。</p>
+<p>如果是hash–join,那么就对f1 筛选出的每一行做哈希，只需要扫描一次f2。</p>
+<p>查询朋友的朋友的朋友，需要多次join，性能明显下降。</p>
+<h1>20260824</h1>
+<h2 id="在本机拉Atlas的最小集群">在本机拉Atlas的最小集群</h2>
+<p>架构: etcd(2379) → meta(21022) → store(21023) → graph(21021,客户端入口)<br>
+客户端: ./target/release/atlas -a 127.0.0.1:21021  账号 root/root, 默认 test 图</p>
+<ol>
+<li>依次启动</li>
+</ol>
+<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">cd /work/atlas</span><br><span class="line">nohup etcd --data-dir /tmp/etcd-data &gt; /tmp/etcd.log 2&gt;&amp;1 &amp;</span><br><span class="line">nohup ./target/release/atlasd conf/atlas-meta.toml  meta  &gt; /tmp/atlas-meta.log  2&gt;&amp;1 &amp;</span><br><span class="line">nohup ./target/release/atlasd conf/atlas-store.toml store &gt; /tmp/atlas-store.log 2&gt;&amp;1 &amp;</span><br><span class="line">nohup ./target/release/atlasd conf/atlas-graph.toml graph &gt; /tmp/atlas-graph.log 2&gt;&amp;1 &amp;</span><br></pre></td></tr></table></figure>
+<ol start="2">
+<li>验证</li>
+</ol>
+<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">ps -ef | grep -E &#x27;etcd|atlasd&#x27; | grep -v grep # 应该有4个进程</span><br><span class="line">ss -tlnp | grep -E &#x27;2379|21021|21022|21024&#x27;        # 端口都在监听</span><br></pre></td></tr></table></figure>
+<ol start="3">
+<li>命令行</li>
+</ol>
+<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">./target/release/atlas -a 127.0.0.1:21021 -u root -p root -g test</span><br></pre></td></tr></table></figure>
+<ol start="4">
+<li>检索当前拉起的进程</li>
+</ol>
+<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">ps aux | grep -E &quot;atlas|astore|tstore|etcd&quot; | grep -v grep</span><br></pre></td></tr></table></figure>
+<ol start="5">
+<li>查看日志</li>
+</ol>
+<p>查看<code>meta</code>日志</p>
+<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">tail -30 /tmp/atlas-meta.log</span><br><span class="line">tail -30 /tmp/atlas-store.log</span><br></pre></td></tr></table></figure>
+]]></content>
+      <categories>
+        <category>notes</category>
+      </categories>
+      <tags>
+        <tag>algorithm</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>executor</title>
+    <url>/2026/12/14/notes/internship/executor/</url>
+    <content><![CDATA[<h2 id="问题">问题</h2>
+<p><code>MATCH (a: P2) WHERE a.id IN [1, 1] RETURN a;</code>这条查询语句没有对集合中的元素去重。</p>
+<h2 id="问题复现">问题复现</h2>
+<figure class="highlight sql"><table><tr><td class="code"><pre><span class="line"><span class="comment">-- city 是普通属性,没有索引</span></span><br><span class="line"><span class="keyword">CREATE</span> VERTEX P3 (id Int64 <span class="keyword">PRIMARY KEY</span>, city String);</span><br><span class="line"><span class="keyword">CREATE</span> (:P3 &#123;id: <span class="number">1</span>, city: &quot;beijing&quot;&#125;);</span><br><span class="line"><span class="comment">-- 测试用例</span></span><br><span class="line"><span class="keyword">MATCH</span> (a:P3) <span class="keyword">WHERE</span> a.city <span class="keyword">IN</span> [&quot;beijing&quot;, &quot;beijing&quot;] <span class="keyword">RETURN</span> a;  </span><br><span class="line"><span class="comment">-- 期望 1 条</span></span><br><span class="line"><span class="keyword">MATCH</span> (a:P3) <span class="keyword">WHERE</span> a.id <span class="keyword">IN</span> [<span class="number">1</span>, <span class="number">1</span>] <span class="keyword">RETURN</span> a; </span><br><span class="line"><span class="comment">-- 期望 1 条</span></span><br><span class="line"><span class="comment">-- 查看执行计划</span></span><br><span class="line">EXPLAIN <span class="keyword">MATCH</span> (a:P3) <span class="keyword">WHERE</span> a.id <span class="keyword">IN</span> [<span class="number">1</span>, <span class="number">1</span>] <span class="keyword">RETURN</span> a;</span><br></pre></td></tr></table></figure>
+<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">─── Plan ───────────────────────────────────────────────────────────────────</span><br><span class="line"></span><br><span class="line">  ProduceResults</span><br><span class="line">  │   variables = a</span><br><span class="line">  │</span><br><span class="line">  └── Projection</span><br><span class="line">      │   outputs    = [a, a]</span><br><span class="line">      │   expression = a ← a</span><br><span class="line">      │</span><br><span class="line">      └── Stage  (branch a)  ↓ pushed to storage</span><br><span class="line">          │</span><br><span class="line">          └── FindVertexByPrimaryKey # 根据主键点查</span><br><span class="line">                  vertex      = a</span><br><span class="line">                  primary_key = [1]</span><br><span class="line"></span><br><span class="line">─── Time ───────────────────────────────────────────────────────────────────</span><br><span class="line"></span><br><span class="line">  compile        1.30 ms</span><br><span class="line">  optimization   0.50 ms</span><br><span class="line">  execution      0.17 ms</span><br><span class="line">  ───────────────────────────────────────────</span><br><span class="line">  server total   2.02 ms</span><br><span class="line">  client total   4.67 ms   (+2.64 network/serialize)</span><br></pre></td></tr></table></figure>
+<p>通过执行计划，我们可以看出去重应该在<code>FindVertexByPrimaryKey</code>(主键点查)中做，于是我们应该在查询执行器这部分中查询相关代码。</p>
+<p><code>grep -rn &quot;FindVertexByPrimaryKey&quot; src/ --include=*.rs</code></p>
+<h2 id="拓展：当没有索引可用时">拓展：当没有索引可用时</h2>
+<p><code>EXPLAIN MATCH (a:P2) WHERE a.id &gt; 0 RETURN a;</code></p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">─── Plan ───────────────────────────────────────────────────────────────────</span><br><span class="line"></span><br><span class="line">  ProduceResults</span><br><span class="line">  │   variables = a</span><br><span class="line">  │</span><br><span class="line">  └── Projection</span><br><span class="line">      │   outputs    = [a, a]</span><br><span class="line">      │   expression = a ← a</span><br><span class="line">      │</span><br><span class="line">      └── Stage  (branch a)  ↓ pushed to storage</span><br><span class="line">          │</span><br><span class="line">          └── Filter:  a.id &gt; 0</span><br><span class="line">              │</span><br><span class="line">              └── VertexScan # 逐点搜索</span><br><span class="line">                      vertex = a</span><br><span class="line">                      label  = [P2]</span><br><span class="line"></span><br><span class="line">─── Time ───────────────────────────────────────────────────────────────────</span><br><span class="line"></span><br><span class="line">  compile        1.08 ms</span><br><span class="line">  optimization   0.56 ms</span><br><span class="line">  execution      0.10 ms</span><br><span class="line">  ───────────────────────────────────────────</span><br><span class="line">  server total   1.78 ms</span><br><span class="line">  client total   4.10 ms   (+2.33 network/serialize)</span><br></pre></td></tr></table></figure>
+]]></content>
+      <categories>
+        <category>notes</category>
+      </categories>
+      <tags>
+        <tag>algorithm</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>graph-importer</title>
+    <url>/2026/12/14/notes/internship/graph-importer/</url>
+    <content><![CDATA[<h1>20261101</h1>
+<h2 id="问题重述">问题重述</h2>
+<p><code>graph importer</code>导入任务，导入进程被强制<code>kill</code>(<code>kill -9</code>, sigkill)，图库<code>graph studio</code>任务管理中的任务，状态一直是执行中。</p>
+<h2 id="原因">原因</h2>
+<p>像经常需要和<code>meta</code>交互的<code>graph</code>、<code>store</code>，它们都是<code>meta</code>需要管理的对象，所以有一套心跳检测机制。但是像<code>graph importer</code>这种和<code>meta</code>交互不是那么频繁的短生命周期的普通<code>rpc</code>客户端，它没有走这条路径，我认为它也没有必要走。</p>
+<p>不过在具体实现中，<code>importer</code>每隔30s会向<code>meta</code>发送<code>rpc</code>，·<code>meta</code>以此来更新<code>importer</code>的存活标志位<code>update_ts</code>(也可以被视作一种心跳)。</p>
+<h2 id="解决方案">解决方案</h2>
+<p>在<code>meta</code>端做超时检测。可以是每隔5分钟，定期扫一遍，将超时的任务状态修改为<code>failed</code>。</p>
+<h1>20261118</h1>
+<p><code>graph importer</code> 导入数据<br>
+3<br>
+<code>/work/atlas/target/release/graph_importer   -a 127.0.0.1:21021   -u root -p 'Gr@ph#ag321'   -s sample/school.schema.json   -m sample/school.mapping.json</code></p>
+<p>压测命令<br>
+<code>./target/release/cypher -a 127.0.0.1:21021 -u root -p 'Gr@ph#ag321' \   --graph-name school \   --statement &quot;match (a:student {student_name: 'zhangsan'}) return a;&quot; \   --concurrency 48 --test-time 30 \   --output-dir ./bench-nokwait --output-filename read</code><br>
+模拟48个客户端，每个客户端持续30s发送读请求。</p>
+<h2 id="单点读，不等">单点读，不等</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发 / 时长</td>
+<td>48 / 30 秒</td>
+</tr>
+<tr>
+<td>总请求 / 成功 / 失败</td>
+<td>42501 / 42501 / <strong>0</strong></td>
+</tr>
+<tr>
+<td>QPS</td>
+<td>1412</td>
+</tr>
+<tr>
+<td>Query P50（服务端耗时）</td>
+<td>33.4 ms</td>
+</tr>
+<tr>
+<td>Query P99</td>
+<td>49.5 ms</td>
+</tr>
+<tr>
+<td>Client RPC P50（含网络往返）</td>
+<td>34.5 ms</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>P50表示一半请求比他快，一半请求比它慢，耗时为发请求到收到回复的总耗时。</td>
+<td></td>
+</tr>
+<tr>
+<td>P99剩下的1%最差有多差。</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>QPS = 1412</strong>：42501 次 ÷ 30 秒 ≈ 1417，四舍五入——每秒钟能完成约 1400 次查询，衡量的是<strong>吞吐量</strong>（干得快不快），而 p50/p99 衡量的是<strong>延迟</strong>（每次等多久）。</p>
+<p>Query exec time 是服务端自己掐的表，但<strong>真实用户不活在服务端里</strong>——用户感受的是“我按下回车到看见结果”的全程，对应的就是 Client RPC time（发出请求→收到回复，包含网络往返、序列化、连接池排队）。</p>
+<p>48 个并发用户连续点查 30 秒，共 42501 次全部成功，每秒约 1412 次；一半请求 33ms 内完成，99% 的请求 50ms 内完成。</p>
+<hr>
+<h2 id="单点混合读写，不等，">单点混合读写，不等，</h2>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">cd /work/atlas</span><br><span class="line">./target/release/cypher -a 127.0.0.1:21021 -u root -p &#x27;Gr@ph#ag321&#x27; \</span><br><span class="line">  --graph-name school \</span><br><span class="line">  --statement &quot;merge (n:student &#123;student_name: &#x27;bg_writer&#x27;&#125;) set n.age = 1;&quot; \</span><br><span class="line">  --concurrency 4 --test-time 100 \</span><br><span class="line">  --output-dir ./bench-bgwrite --output-filename writer_run1</span><br></pre></td></tr></table></figure>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发 / 时长</td>
+<td>4 / 100 秒</td>
+</tr>
+<tr>
+<td>总请求 / 成功 / 失败</td>
+<td>11841 / 11841 / <strong>0</strong></td>
+</tr>
+<tr>
+<td>QPS</td>
+<td>118</td>
+</tr>
+<tr>
+<td>Query P50（服务端耗时）</td>
+<td>30.4 ms</td>
+</tr>
+<tr>
+<td>Query P99</td>
+<td>59.6 ms</td>
+</tr>
+<tr>
+<td>Client RPC P50（含网络往返）</td>
+<td>31.6 ms</td>
+</tr>
+</tbody>
+</table>
+<p>1个终端持续写100s。<br>
+另1个终端60s后开始读，不等。</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">cd /work/atlas</span><br><span class="line">sleep 60 &amp;&amp; ./target/release/cypher -a 127.0.0.1:21021 -u root -p &#x27;Gr@ph#ag321&#x27; \</span><br><span class="line">  --graph-name school \</span><br><span class="line">  --statement &quot;match (a:student &#123;student_name: &#x27;zhangsan&#x27;&#125;) return a;&quot; \</span><br><span class="line">  --concurrency 48 --test-time 30 \</span><br><span class="line">  --output-dir ./bench-nokwait --output-filename read_bgwrite</span><br></pre></td></tr></table></figure>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发 / 时长</td>
+<td>48 / 30 秒</td>
+</tr>
+<tr>
+<td>总请求 / 成功 / 失败</td>
+<td>40057 / 40057 / <strong>0</strong></td>
+</tr>
+<tr>
+<td>QPS</td>
+<td>1331</td>
+</tr>
+<tr>
+<td>Query P50（服务端耗时）</td>
+<td>35.2 ms</td>
+</tr>
+<tr>
+<td>Query P99</td>
+<td>56.1 ms</td>
+</tr>
+<tr>
+<td>Client RPC P50（含网络往返）</td>
+<td>36.5 ms</td>
+</tr>
+</tbody>
+</table>
+<h2 id="单点读，等">单点读，等</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发 / 时长</td>
+<td>48 / 30 秒</td>
+</tr>
+<tr>
+<td>总请求 / 成功 / 失败</td>
+<td>42156 / 42156 / <strong>0</strong></td>
+</tr>
+<tr>
+<td>QPS</td>
+<td>1401</td>
+</tr>
+<tr>
+<td>Query P50（服务端耗时）</td>
+<td>34.0 ms</td>
+</tr>
+<tr>
+<td>Query P99</td>
+<td>50.1 ms</td>
+</tr>
+<tr>
+<td>Client RPC P50（含网络往返）</td>
+<td>35.1 ms</td>
+</tr>
+</tbody>
+</table>
+<h2 id="混合读写，等">混合读写，等</h2>
+<p>写</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发 / 时长</td>
+<td>4 / 100 秒</td>
+</tr>
+<tr>
+<td>总请求 / 成功 / 失败</td>
+<td>11518 / 11518 / <strong>0</strong></td>
+</tr>
+<tr>
+<td>QPS</td>
+<td>115</td>
+</tr>
+<tr>
+<td>Query P50（服务端耗时）</td>
+<td>31.3 ms</td>
+</tr>
+<tr>
+<td>Query P99</td>
+<td>61.8 ms</td>
+</tr>
+<tr>
+<td>Client RPC P50（含网络往返）</td>
+<td>32.5 ms</td>
+</tr>
+<tr>
+<td>读</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发 / 时长</td>
+<td>48 / 30 秒</td>
+</tr>
+<tr>
+<td>总请求 / 成功 / 失败</td>
+<td>38953 / 38953 / <strong>0</strong></td>
+</tr>
+<tr>
+<td>QPS</td>
+<td>1295</td>
+</tr>
+<tr>
+<td>Query P50（服务端耗时）</td>
+<td>36.2 ms</td>
+</tr>
+<tr>
+<td>Query P99</td>
+<td>58.0 ms</td>
+</tr>
+<tr>
+<td>Client RPC P50（含网络往返）</td>
+<td>37.5 ms</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>看上去差别不是很大。</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h1>加大压力</h1>
+<h2 id="读等待，混合读写测试">读等待，混合读写测试</h2>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">./target/release/cypher -a 127.0.0.1:21021 -u root -p &#x27;Gr@ph#ag321&#x27; \</span><br><span class="line">  --graph-name school \</span><br><span class="line">  --statement &quot;merge (n:student &#123;student_name: &#x27;bg_writer&#x27;&#125;) set n.age = 1;&quot; \</span><br><span class="line">  --concurrency 32 --test-time 100 \</span><br><span class="line">  --output-dir ./bench-bgwrite --output-filename writer_heavy</span><br></pre></td></tr></table></figure>
+<p>写</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发 / 时长</td>
+<td>32 / 100 秒</td>
+</tr>
+<tr>
+<td>总请求 / 成功 / 失败</td>
+<td>86851 / 86851 / <strong>0</strong></td>
+</tr>
+<tr>
+<td>QPS</td>
+<td>867</td>
+</tr>
+<tr>
+<td>Query P50（服务端耗时）</td>
+<td>29.0 ms</td>
+</tr>
+<tr>
+<td>Query P99</td>
+<td>104.5 ms</td>
+</tr>
+<tr>
+<td>Client RPC P50（含网络往返）</td>
+<td>29.9 ms</td>
+</tr>
+<tr>
+<td>读</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">sleep 60 &amp;&amp; ./target/release/cypher -a 127.0.0.1:21021 -u root -p &#x27;Gr@ph#ag321&#x27; \</span><br><span class="line">  --graph-name school \</span><br><span class="line">  --statement &quot;match (a:student &#123;student_name: &#x27;zhangsan&#x27;&#125;) return a;&quot; \</span><br><span class="line">  --concurrency 48 --test-time 30 \</span><br><span class="line">  --output-dir ./bench-wait --output-filename read_bgwrite</span><br></pre></td></tr></table></figure>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发 / 时长</td>
+<td>48 / 30 秒</td>
+</tr>
+<tr>
+<td>总请求 / 成功 / 失败</td>
+<td>27414 / 27414 / <strong>0</strong></td>
+</tr>
+<tr>
+<td>QPS</td>
+<td>911</td>
+</tr>
+<tr>
+<td>Query P50（服务端耗时）</td>
+<td>46.8 ms</td>
+</tr>
+<tr>
+<td>Query P99</td>
+<td>108.8 ms</td>
+</tr>
+<tr>
+<td>Client RPC P50（含网络往返）</td>
+<td>48.5 ms</td>
+</tr>
+</tbody>
+</table>
+<h2 id="读不等">读不等</h2>
+<p>写的测试结果</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发 / 时长</td>
+<td>32 / 100 秒</td>
+</tr>
+<tr>
+<td>总请求 / 成功 / 失败</td>
+<td>86944 / 86944 / <strong>0</strong></td>
+</tr>
+<tr>
+<td>QPS</td>
+<td>868</td>
+</tr>
+<tr>
+<td>Query P50（服务端耗时）</td>
+<td>29.1 ms</td>
+</tr>
+<tr>
+<td>Query P99</td>
+<td>102.1 ms</td>
+</tr>
+<tr>
+<td>Client RPC P50（含网络往返）</td>
+<td>30.1 ms</td>
+</tr>
+<tr>
+<td>读的测试结果</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发 / 时长</td>
+<td>48 / 30 秒</td>
+</tr>
+<tr>
+<td>总请求 / 成功 / 失败</td>
+<td>27775 / 27775 / <strong>0</strong></td>
+</tr>
+<tr>
+<td>QPS</td>
+<td>924</td>
+</tr>
+<tr>
+<td>Query P50（服务端耗时）</td>
+<td>46.3 ms</td>
+</tr>
+<tr>
+<td>Query P99</td>
+<td>107.6 ms</td>
+</tr>
+<tr>
+<td>Client RPC P50（含网络往返）</td>
+<td>48.0 ms</td>
+</tr>
+</tbody>
+</table>
+<h1>目前的问题是</h1>
+<p>测试基准</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">./target/release/cypher -a 127.0.0.1:21021 -u root -p &#x27;Gr@ph#ag321&#x27; \</span><br><span class="line">  --graph-name school \</span><br><span class="line">  --statement &quot;merge (n:student &#123;student_name: &#x27;bg_writer&#x27;&#125;) set n.age = 1;&quot; \</span><br><span class="line">  --concurrency 32 --test-time 100 \</span><br><span class="line">  --output-dir ./bench-bgwrite --output-filename writer_probe</span><br></pre></td></tr></table></figure>
+<h3 id="写请求（32-并发）">写请求（32 并发）</h3>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发 / 时长</td>
+<td>32 / 100 秒</td>
+</tr>
+<tr>
+<td>总请求 / 成功 / 失败</td>
+<td>97637 / 97637 / <strong>0</strong></td>
+</tr>
+<tr>
+<td>QPS</td>
+<td>974</td>
+</tr>
+<tr>
+<td>Query P50（服务端耗时）</td>
+<td>29.5 ms</td>
+</tr>
+<tr>
+<td>Query P99</td>
+<td>46.8 ms</td>
+</tr>
+<tr>
+<td>Client RPC P50（含网络往返）</td>
+<td>30.5 ms</td>
+</tr>
+</tbody>
+</table>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">sleep 60 &amp;&amp; ./target/release/cypher -a 127.0.0.1:21021 -u root -p &#x27;Gr@ph#ag321&#x27; \</span><br><span class="line">  --graph-name school \</span><br><span class="line">  --statement &quot;match (a:student &#123;student_name: &#x27;zhangsan&#x27;&#125;)-[:knows]-&gt;(b) return b;&quot; \</span><br><span class="line">  --concurrency 8 --test-time 40 \</span><br><span class="line">  --output-dir ./bench-probe --output-filename read_probe</span><br></pre></td></tr></table></figure>
+<h3 id="读请求（8-并发，写压进行中）">读请求（8 并发，写压进行中）</h3>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并发 / 时长</td>
+<td>8 / 40 秒</td>
+</tr>
+<tr>
+<td>总请求 / 成功 / 失败</td>
+<td>10135 / 10135 / <strong>0</strong></td>
+</tr>
+<tr>
+<td>QPS</td>
+<td>253</td>
+</tr>
+<tr>
+<td>Query P50（服务端耗时）</td>
+<td>28.9 ms</td>
+</tr>
+<tr>
+<td>Query P99</td>
+<td>43.9 ms</td>
+</tr>
+<tr>
+<td>Client RPC P50（含网络往返）</td>
+<td>30.1 ms</td>
+</tr>
+</tbody>
+</table>
+]]></content>
+      <categories>
+        <category>notes</category>
+      </categories>
+      <tags>
+        <tag>algorithm</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>meta</title>
+    <url>/2026/12/14/notes/internship/meta/</url>
+    <content><![CDATA[<h1><code>meta</code>的可观测性问题</h1>
+<h2 id="问题重述">问题重述</h2>
+<p>meta client(Graph/Store)掉线时，meta Server日志只有client id，但是无法定位是哪个机器上的哪个Graph/Store进程掉线</p>
+<h3 id="1-恢复现场">1. 恢复现场</h3>
+<p><img src="attachments/Pasted%20image%2020260901142656.png" alt=""><br>
+<img src="attachments/Pasted%20image%2020260901142725.png" alt=""></p>
+<p>查看meta Server日志，发现只有client id，无法定位是哪台机器上的Graph/Store进程掉线。</p>
+<h3 id="2-解决思路">2. 解决思路</h3>
+<ol>
+<li>client 在请求时，上报自己的身份(role: graph/store?)</li>
+<li>client 注册后，server 记下 client 的 IP 地址。</li>
+</ol>
+<h3 id="3-结果">3.  结果</h3>
+<p><img src="attachments/Pasted%20image%2020260901181400.png" alt=""><br>
+Store连接-&gt;断开-&gt;连接，可以看到meta Server日志能够正常显示client所扮演的角色以及服务器的IP地址。<br>
+<img src="attachments/Pasted%20image%2020260901181439.png" alt=""></p>
+]]></content>
+      <categories>
+        <category>notes</category>
+      </categories>
+      <tags>
+        <tag>algorithm</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>向量数据库相关</title>
+    <url>/2026/12/03/notes/internship/%E5%90%91%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93%E7%9B%B8%E5%85%B3/</url>
+    <content><![CDATA[<h1>向量化</h1>
+<p>Embedding 模型是一种经过训练的深度学习模型，专门用于将文本、图片等数据转换成向量表示。<br>
+常见的文本 Embedding 模型有：</p>
+<ul>
+<li>
+<p>BERT</p>
+</li>
+<li>
+<p>BGE</p>
+</li>
+<li>
+<p>E5</p>
+</li>
+<li>
+<p>GTE<br>
+例如，BGE 是专门用于文本向量表示的模型系列。</p>
+</li>
+<li>
+<p>稠密向量：绝大多数维度都有非零数值。</p>
+</li>
+<li>
+<p>稀疏向量：绝大多数维度都是零。</p>
+</li>
+</ul>
+<p>Embedding 模型接收一句话，输出一个固定维度的稠密向量。</p>
+<p>假设数据库中有 100 万条向量。现在用户输入一个查询向量 Q，需要找到与 Q 最相似的 10 条向量。<br>
+最简单的方法是 <strong>Flat 暴力搜索</strong>：计算 Q 与 100 万条向量的距离，然后排序取 Top 10。问题是计算量太大。</p>
+<h1>ivfflat</h1>
+<p>核心思路是：</p>
+<p><strong>先把大量向量划分成若干个簇，查询时先找到与查询向量最接近的几个簇，然后只在这些簇内部进行搜索。</strong></p>
+<p>假设有 100 万条向量：<br>
+第一步，使用 K-Means 聚类算法，将这些向量划分成 1000 个簇（Cluster）。<br>
+第二步，每个簇有一个中心点（Centroid），每条向量被分配到距离自己最近的中心点所在的簇。</p>
+<blockquote>
+<p>K-Means 聚类算法: 一种将数据分布到 <strong>K 个簇（cluster）</strong> 的无监督学习方法，使得同一簇内的数据点相似度较高，不同簇之间的数据点差异较大。</p>
+</blockquote>
+<p>最终形成这样的结构：</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">IVF Index</span><br><span class="line">│</span><br><span class="line">├── Cluster 1 (Centroid 1)</span><br><span class="line">│   ├── Vector A</span><br><span class="line">│   ├── Vector B</span><br><span class="line">│   └── Vector C</span><br><span class="line">│</span><br><span class="line">├── Cluster 2 (Centroid 2)</span><br><span class="line">│   ├── Vector D</span><br><span class="line">│   ├── Vector E</span><br><span class="line">│   └── Vector F</span><br><span class="line">│</span><br><span class="line">├── Cluster 3 (Centroid 3)</span><br><span class="line">│   ├── Vector G</span><br><span class="line">│   └── Vector H</span><br><span class="line">│</span><br><span class="line">└── ...</span><br></pre></td></tr></table></figure>
+<p>注意：聚类中心只是用于组织向量，不是原始数据本身。</p>
+<h3 id="查询：先定位，再搜索">查询：先定位，再搜索</h3>
+<p>假设用户输入查询向量 Q。</p>
+<p><strong>第一步：寻找最近的聚类中心。</strong></p>
+<p>计算 Q 与 1000 个 Centroid 的距离，找到最近的几个簇。</p>
+<p><strong>第二步：搜索这些簇中的向量。</strong></p>
+<p>假设只选择距离最近的 5 个簇，那么只需要计算这 5 个簇中向量与 Q 的距离，而不必扫描全部 100 万条向量。</p>
+<p><strong>第三步：返回 Top-K。</strong></p>
+<p>对候选向量按照距离排序，返回最相似的 K 条。</p>
+<h3 id="两个重要参数">两个重要参数</h3>
+<ul>
+<li><code>nlist</code>：建立索引时划分的聚类数量。例如 1000，表示有 1000 个簇。</li>
+<li><code>nprobe</code>：查询时实际搜索的簇数量。例如 5，表示只搜索最近的 5 个簇。</li>
+</ul>
+<p>两者的关系：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>增大后的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nlist</td>
+<td>簇的数量增加，每个簇平均包含的向量减少</td>
+</tr>
+<tr>
+<td>nprobe</td>
+<td>搜索的簇增加，通常召回率提高，但查询耗时也增加</td>
+</tr>
+</tbody>
+</table>
+<h3 id="为什么叫-IVFFlat">为什么叫 IVFFlat</h3>
+<ul>
+<li><strong>IVF（Inverted File）</strong>：倒排文件结构。通过聚类中心组织向量，查询时先定位到相关簇。</li>
+<li><strong>Flat</strong>：不对向量进行压缩，仍然保存原始向量，计算距离时使用原始向量。</li>
+</ul>
+<p>IVFFlat 通过聚类缩小向量搜索范围，保留原始向量进行精确距离计算，但可能因只搜索部分聚类而遗漏真正的最近邻。</p>
+<h2 id="k-means">k-means</h2>
+<p>一种经典的无监督聚类算法。</p>
+<ul>
+<li><strong>有监督</strong>：数据带<strong>标签（答案）</strong>，模型学「输入→标签」映射。 例：给图片标好猫 / 狗，训练分类器；回归预测房价。目标：预测已知标签。</li>
+<li><strong>无监督</strong>：数据<strong>没有标签</strong>，模型只挖掘数据内在结构、规律。 例：用户分群、异常检测。目标：发现隐藏模式，没有标准答案。<br>
+聚类是<strong>无监督最典型任务</strong>： 把相似的样本自动分到同一组（簇），不提前给类别。<br>
+它优化的目标是：<br>
+$$J=\sum_{i=1}^{K}\sum_{x\in C_i} \|x-\mu_i\|^2$$<br>
+其中：<br>
+K：簇的数量。<br>
+C_i：第 i 个簇包含的向量集合。<br>
+x：某个向量。<br>
+$\mu_i$：第 i 个簇的中心向量。<br>
+$\|x-\mu_i\|^2$：向量与簇中心之间的平方欧氏距离。</li>
+</ul>
+<h3 id="k-means-的训练流程">k-means 的训练流程</h3>
+<ol>
+<li>初始化n个质心(互不相同)</li>
+<li>对于数据集中的每个向量，计算和这些质心的最近距离，这个向量就被归属到这个质心</li>
+<li>对每个簇的向量取均值，这个均值就是新的质心</li>
+<li>重复上述步骤，直到质心不再变化</li>
+</ol>
+<p>最终尽量让每个簇内的向量尽可能相似。</p>
+<h1>NSW(Navigable Small World，可导航小世界图索引)</h1>
+<p>NSW（Navigable Small World）是一种用于向量近似最近邻搜索（Approximate Nearest Neighbor）的<strong>图索引结构</strong>。</p>
+<p>核心思想：将向量作为图节点，向量之间的相似关系作为边，通过图遍历快速找到最近邻。</p>
+<h2 id="建立索引">建立索引</h2>
+<p>就是构建图的过程，为向量中的每个点维护若干个距离最近的邻居(邻接表)。</p>
+<h2 id="搜索">搜索</h2>
+<p>随机选择一个节点作为搜索入口。<br>
+计算当前节点与 Q 的距离。<br>
+从当前节点的邻居中，寻找距离 Q 更近的节点。如果找到更近的节点，就移动过去，继续搜索。<br>
+如果邻居中没有更近的节点，就停止搜索。</p>
+<p>缺点是：</p>
+<ul>
+<li>贪心搜索可能陷入局部最优值。可以通过允许走更多的步数来扩大搜索范围，召回率可能得到改善，但是速度下降。</li>
+</ul>
+<h1>HNSW(Hierarchy NSW)</h1>
+<p>正是通过多层图的结构来降低陷入局部最优的风险。<br>
+#为什么？</p>
+<p>建立的多层图，高层的节点是比较稀疏的，底层的点越来越密集。高层的节点之间的距离相对底层的要更长，因此当我们在高层贪心搜索的时候就可以利用这种长距离来跨越一些局部区域。</p>
+<h1>向量压缩(基于残差的ivf-pq)</h1>
+<p>先通过<code>k-means</code>训练出若干个质心。<br>
+然后计算原始向量与所属质心的残差。</p>
+<p>为什么要计算残差？<br>
+因为同一个簇内的向量通常比较接近，残差比原始向量更集中，通常更适合进行压缩。</p>
+<p>接着将残差划分为若干段。<br>
+对每一段分别使用 K-means 训练码本。</p>
+<ol>
+<li>每段寻找距离最近的质心。</li>
+<li>用质心编号代替原始残差片段。</li>
+<li>最终得到一个压缩编码。</li>
+</ol>
+<h2 id="搜索-2">搜索</h2>
+<ol>
+<li>找到距离Q最近的几个质心。</li>
+<li>进入相应的<code>vector</code></li>
+<li>对Q与每个质心计算残差得到查询向量<code>Q'=Q-C</code></li>
+</ol>
+<hr>
+<h1>基准测试</h1>
+<p>分别测试<code>flat、ivfflat、nsw、hnsw、ivf-pq</code>这些索引在完全相同的条件下，各自建索引花了多长时间，查询花了多长时间，召回率怎么样。</p>
+<h2 id="测试内容">测试内容</h2>
+<p>向量库：库中有100万个128维向量<br>
+查询：10000个向量，欧式距离，找top100。</p>
+<h1>测试结果</h1>
+<table>
+<thead>
+<tr>
+<th>索引</th>
+<th>构建（秒）</th>
+<th>查询总耗时（秒）</th>
+<th>QPS</th>
+<th>p50（毫秒）</th>
+<th>p99（毫秒）</th>
+<th>p99 / p50</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>flat</td>
+<td>0</td>
+<td>488.6</td>
+<td>20.5</td>
+<td>48.809</td>
+<td>49.536</td>
+<td>1.01</td>
+</tr>
+<tr>
+<td>ivf_flat</td>
+<td>42.5</td>
+<td>273.2</td>
+<td>36.6</td>
+<td>27.494</td>
+<td>31.730</td>
+<td>1.15</td>
+</tr>
+<tr>
+<td>nsw</td>
+<td>103.9</td>
+<td>2.164</td>
+<td>4620.4</td>
+<td>0.214</td>
+<td>0.309</td>
+<td>1.44</td>
+</tr>
+<tr>
+<td>hnsw</td>
+<td>205.1</td>
+<td>1.542</td>
+<td>6485.4</td>
+<td>0.143</td>
+<td>0.259</td>
+<td>1.81</td>
+</tr>
+<tr>
+<td>ivf_pq</td>
+<td>76.9</td>
+<td>48.9</td>
+<td>204.4</td>
+<td>4.966</td>
+<td>5.737</td>
+<td>1.15</td>
+</tr>
+<tr>
+<td><strong>IVF-PQ 的存储</strong>：编码 4,000,000 字节，码本 8,192 字节，合计 4,008,192 字节；原始向量 512,000,000 字节；压缩率 127.7 倍。所有索引每次查询都返回了 100 条。</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+]]></content>
+      <categories>
+        <category>notes</category>
+      </categories>
+      <tags>
+        <tag>algorithm</tag>
       </tags>
   </entry>
 </search>
