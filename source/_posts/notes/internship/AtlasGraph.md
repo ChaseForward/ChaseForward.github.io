@@ -79,3 +79,5 @@ ps aux | grep -E "atlas|astore|tstore|etcd" | grep -v grep
 tail -30 /tmp/atlas-meta.log
 tail -30 /tmp/atlas-store.log
 ```
+
+
