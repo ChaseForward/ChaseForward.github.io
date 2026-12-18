@@ -10,7 +10,7 @@
   <rights>All rights reserved 2026, Chase</rights>
   <subtitle>记录学习成长与技术探索的个人博客</subtitle>
   <title>Chase's Workshop</title>
-  <updated>2026-12-18T06:34:10.548Z</updated>
+  <updated>2026-12-18T10:36:47.038Z</updated>
   <entry>
     <author>
       <name>Chase</name>
@@ -32,7 +32,7 @@
 一个点的标签叫做<code>People</c]]>
     </summary>
     <title>20261208</title>
-    <updated>2026-12-18T06:34:10.548Z</updated>
+    <updated>2026-12-18T10:36:47.038Z</updated>
   </entry>
   <entry>
     <author>
@@ -52,7 +52,7 @@
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1<]]>
     </summary>
     <title>AtlasGraph</title>
-    <updated>2026-12-18T06:34:10.548Z</updated>
+    <updated>2026-12-18T10:36:47.038Z</updated>
   </entry>
   <entry>
     <author>
@@ -73,7 +73,7 @@
 <figure class]]>
     </summary>
     <title>executor</title>
-    <updated>2026-12-18T06:34:10.550Z</updated>
+    <updated>2026-12-18T10:36:47.039Z</updated>
   </entry>
   <entry>
     <author>
@@ -93,7 +93,7 @@
 <p><code>graph importer</code>导入任务，导入进程被强制<code>kill</code>(<code>kill -9</code>, sigkill)，图库<code]]>
     </summary>
     <title>graph-importer</title>
-    <updated>2026-12-18T06:34:10.550Z</updated>
+    <updated>2026-12-18T10:36:47.039Z</updated>
   </entry>
   <entry>
     <author>
@@ -113,7 +113,7 @@
 <p>meta client(Graph/Store)掉线时，meta Server日志只有client id，但是无法定位是哪个机器上的哪个Graph/Store]]>
     </summary>
     <title>meta</title>
-    <updated>2026-12-18T06:34:10.616Z</updated>
+    <updated>2026-12-18T10:36:47.040Z</updated>
   </entry>
   <entry>
     <author>
@@ -140,7 +140,7 @@
 </]]>
     </summary>
     <title>向量数据库相关</title>
-    <updated>2026-12-18T06:34:10.616Z</updated>
+    <updated>2026-12-18T10:36:47.040Z</updated>
   </entry>
   <entry>
     <author>
@@ -159,7 +159,7 @@
 <p>RAG（Retrieval-Augmented Generation，检索增强生成）是一种让大语言模型(Large Language Model, LLM)，大语言模型在回答问题之前，先从外部知识库中检索相关信息，再基于这些]]>
     </summary>
     <title>RAG</title>
-    <updated>2026-12-18T06:34:10.337Z</updated>
+    <updated>2026-12-18T10:36:46.870Z</updated>
   </entry>
   <entry>
     <author>
@@ -181,7 +181,7 @@
 <li>更新时，可能涉及随机页面写入；如果发生节]]>
     </summary>
     <title>6.5840 Summary</title>
-    <updated>2026-12-18T06:34:10.126Z</updated>
+    <updated>2026-12-18T10:36:46.867Z</updated>
   </entry>
   <entry>
     <author>
@@ -201,7 +201,7 @@
 <figure class="highlight plaintext"><table><tr><td class="gutt]]>
     </summary>
     <title>multi-raft</title>
-    <updated>2026-12-18T06:34:10.127Z</updated>
+    <updated>2026-12-18T10:36:46.868Z</updated>
   </entry>
   <entry>
     <author>
@@ -222,7 +222,7 @@
 <p>Bustub 是 CMU 15-445]]>
     </summary>
     <title>cmu15445 Summary</title>
-    <updated>2026-12-18T06:34:10.546Z</updated>
+    <updated>2026-12-18T10:36:47.036Z</updated>
   </entry>
   <entry>
     <author>
@@ -242,7 +242,7 @@
 <p>在面对一个问题时，如果能用一台计算机解决，就没有必要设计分布式系统。事实上，很多工作都可以用一台计算机来完成。那么，为什么需要分布式系统呢？]]>
     </summary>
     <title>6.5840 笔记：为什么需要分布式系统</title>
-    <updated>2026-12-18T06:34:09.716Z</updated>
+    <updated>2026-12-18T10:36:46.866Z</updated>
   </entry>
   <entry>
     <author>
@@ -266,7 +266,7 @@
 <li>迭代(进一步]]>
     </summary>
     <title>岛屿问题</title>
-    <updated>2026-12-18T06:34:10.128Z</updated>
+    <updated>2026-12-18T10:36:46.869Z</updated>
   </entry>
   <entry>
     <author>
@@ -283,7 +283,7 @@
     <published>2026-10-24T16:49:40.000Z</published>
     <summary>从「朋友的朋友也是朋友」的直观例子引入并查集，讲解 find 与 unite 两个核心操作的实现，覆盖初始化、合并与查询的完整模版，并给出路径压缩这一关键优化的写法与动机，是处理动态集合关系问题的基础数据结构。</summary>
     <title>并查集问题</title>
-    <updated>2026-12-18T06:34:10.128Z</updated>
+    <updated>2026-12-18T10:36:46.869Z</updated>
   </entry>
   <entry>
     <author>
@@ -300,7 +300,7 @@
     <published>2026-10-07T15:02:53.000Z</published>
     <summary>以买卖股票系列问题（121、122、123、188、309、714）为线索，讲解如何用「状态机」对问题进行建模，把持有/未持有等状态及其转移抽象成图，统一解决不同约束（冷冻期、手续费、交易次数）下的股票买卖问题。</summary>
     <title>状态机DP</title>
-    <updated>2026-12-18T06:34:10.336Z</updated>
+    <updated>2026-12-18T10:36:46.869Z</updated>
   </entry>
   <entry>
     <author>
@@ -317,7 +317,7 @@
     <published>2026-10-07T15:02:53.000Z</published>
     <summary>以「最长公共子序列」为例，运用回溯三问分析「选或不选」，推导出线性 DP 的状态定义与转移方程，是理解动态规划从暴力回溯到递推优化的典型范例。</summary>
     <title>线性DP</title>
-    <updated>2026-12-18T06:34:10.336Z</updated>
+    <updated>2026-12-18T10:36:46.869Z</updated>
   </entry>
   <entry>
     <author>
@@ -334,7 +334,7 @@
     <published>2026-10-07T15:02:52.000Z</published>
     <summary>围绕「树的直径」这一经典问题，覆盖二叉树最大深度（104）、边权型直径（543）、点权型最大路径和（124）等题目，讲解如何在树上做后序遍历式动态规划，从子树向上合并信息。</summary>
     <title>树形DP</title>
-    <updated>2026-12-18T06:34:10.336Z</updated>
+    <updated>2026-12-18T10:36:46.869Z</updated>
   </entry>
   <entry>
     <author>
@@ -351,7 +351,7 @@
     <published>2026-08-11T11:18:34.000Z</published>
     <summary>系统梳理回溯算法的完整套路，从「多重循环到回溯」的演进讲起，归纳「回溯三问」（当前操作、当前子问题、下一个子问题），覆盖子集型回溯（LC78、LC131）与组合型回溯等常见题型，帮助建立统一的回溯思维框架。</summary>
     <title>回溯</title>
-    <updated>2026-12-18T06:34:10.128Z</updated>
+    <updated>2026-12-18T10:36:46.868Z</updated>
   </entry>
   <entry>
     <author>
@@ -367,7 +367,7 @@
     <published>2026-08-10T10:29:11.000Z</published>
     <summary>C++ 语法细节笔记，覆盖 std::array 固定数组的初始化、sort 自定义排序的 lambda 写法等实用技巧，帮助厘清日常编码中容易混淆的语法点。</summary>
     <title>C++ 语法笔记：std::array、sort 自定义排序与 lambda</title>
-    <updated>2026-12-18T06:34:10.547Z</updated>
+    <updated>2026-12-18T10:36:47.037Z</updated>
   </entry>
   <entry>
     <author>
@@ -383,7 +383,7 @@
     <published>2026-07-22T00:00:00.000Z</published>
     <summary>实现数据库系统的缓冲池管理器，涉及 LRU-K 页面淘汰策略、页表管理、Pin/Unpin 计数与读写锁等核心机制，是理解数据库内存管理的关键一练。</summary>
     <title>CMU15-445 Project 1 Buffer Pool Manager</title>
-    <updated>2026-12-18T06:34:10.337Z</updated>
+    <updated>2026-12-18T10:36:47.035Z</updated>
   </entry>
   <entry>
     <author>
@@ -399,6 +399,6 @@
     <published>2026-07-20T00:00:00.000Z</published>
     <summary>讲解 C++ 四种强制类型转换——static_cast、dynamic_cast、const_cast、reinterpret_cast，对比各自适用的场景与安全级别，说明相比 C 风格转换的优势，帮助写出意图更清晰、更易被编译器检查的代码。</summary>
     <title>关于强制类型转换</title>
-    <updated>2026-12-18T06:34:10.547Z</updated>
+    <updated>2026-12-18T10:36:47.037Z</updated>
   </entry>
 </feed>
