@@ -10,7 +10,7 @@
   <rights>All rights reserved 2026, Chase</rights>
   <subtitle>记录学习成长与技术探索的个人博客</subtitle>
   <title>Chase's Workshop</title>
-  <updated>2026-12-14T02:42:44.183Z</updated>
+  <updated>2026-12-18T06:34:10.548Z</updated>
   <entry>
     <author>
       <name>Chase</name>
@@ -32,7 +32,7 @@
 一个点的标签叫做<code>People</c]]>
     </summary>
     <title>20261208</title>
-    <updated>2026-12-14T02:42:44.183Z</updated>
+    <updated>2026-12-18T06:34:10.548Z</updated>
   </entry>
   <entry>
     <author>
@@ -52,7 +52,7 @@
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1<]]>
     </summary>
     <title>AtlasGraph</title>
-    <updated>2026-12-14T02:42:44.186Z</updated>
+    <updated>2026-12-18T06:34:10.548Z</updated>
   </entry>
   <entry>
     <author>
@@ -73,7 +73,7 @@
 <figure class]]>
     </summary>
     <title>executor</title>
-    <updated>2026-12-14T02:42:44.188Z</updated>
+    <updated>2026-12-18T06:34:10.550Z</updated>
   </entry>
   <entry>
     <author>
@@ -93,7 +93,7 @@
 <p><code>graph importer</code>导入任务，导入进程被强制<code>kill</code>(<code>kill -9</code>, sigkill)，图库<code]]>
     </summary>
     <title>graph-importer</title>
-    <updated>2026-12-14T02:42:44.191Z</updated>
+    <updated>2026-12-18T06:34:10.550Z</updated>
   </entry>
   <entry>
     <author>
@@ -102,7 +102,7 @@
     <category term="notes" scheme="https://chaseforward.github.io/categories/notes/"/>
     <category term="algorithm" scheme="https://chaseforward.github.io/tags/algorithm/"/>
     <content>
-      <![CDATA[<h1><code>meta</code>的可观测性问题</h1><h2 id="问题重述">问题重述</h2><p>meta client(Graph/Store)掉线时，meta Server日志只有client id，但是无法定位是哪个机器上的哪个Graph/Store进程掉线</p><h3 id="1-恢复现场">1. 恢复现场</h3><p><img src="attachments/Pasted%20image%2020260901142656.png" alt=""><br><img src="attachments/Pasted%20image%2020260901142725.png" alt=""></p><p>查看meta Server日志，发现只有client id，无法定位是哪台机器上的Graph/Store进程掉线。</p><h3 id="2-解决思路">2. 解决思路</h3><ol><li>client 在请求时，上报自己的身份(role: graph/store?)</li><li>client 注册后，server 记下 client 的 IP 地址。</li></ol><h3 id="3-结果">3.  结果</h3><p><img src="attachments/Pasted%20image%2020260901181400.png" alt=""><br>Store连接-&gt;断开-&gt;连接，可以看到meta Server日志能够正常显示client所扮演的角色以及服务器的IP地址。<br><img src="attachments/Pasted%20image%2020260901181439.png" alt=""></p>]]>
+      <![CDATA[<h1><code>meta</code>的可观测性问题</h1><h2 id="问题重述">问题重述</h2><p>meta client(Graph/Store)掉线时，meta Server日志只有client id，但是无法定位是哪个机器上的哪个Graph/Store进程掉线</p><h3 id="1-恢复现场">1. 恢复现场</h3><p><img src="attachments/Pasted%20image%2020260901142656.png" alt=""><br><img src="attachments/Pasted%20image%2020260901142725.png" alt=""></p><p>查看meta Server日志，发现只有client id，无法定位是哪台机器上的Graph/Store进程掉线。</p><h3 id="2-解决思路">2. 解决思路</h3><ol><li>client 在请求时，上报自己的身份(role: graph/store?)</li><li>client 注册后，server 记下 client 的 IP 地址。</li></ol><h3 id="3-结果">3.  结果</h3><p><img src="attachments/Pasted%20image%2020260901181400.png" alt=""><br>Store连接-&gt;断开-&gt;连接，可以看到meta Server日志能够正常显示client所扮演的角色以及服务器的IP地址。<br><img src="attachments/Pasted%20image%2020260901181439.png" alt=""></p><h1>讲一下<code>meta</code>是如何通过<code>etcd</code>成为<code>leader</code>的吧</h1><p><code>meta</code>启动后，先要通过<code>grpc</code>和<code>etcd</code>建立连接，申请<strong>租约</strong>(一个<code>id</code>，以后写入的<code>key value</code>都挂到这个租约上。<br>然后每个<code>meta</code>都监听<code>leader</code>这个键被删除这个事件。<br>租约的作用是保活，<code>meta</code>需要在租约到期之前向<code>etcd</code>发请求，重置租约过期的时间。<br>然后<code>meta</code>向<code>etcd</code>注册自己，写<code>key(租约的id号) value(ip地址：端口号)</code>，表明自己是谁。<br>做完这之后，<code>meta</code>向<code>etcd</code>发起一个事务请求：<br>先检查<code>etcd</code>有没有一个叫做<code>leader</code>的键，如果没有，我就写入。这一步是抢锁。<br>抢锁成功后<code>meta</code>正式对外提供服务。</p>]]>
     </content>
     <id>https://chaseforward.github.io/2026/12/14/notes/internship/meta/</id>
     <link href="https://chaseforward.github.io/2026/12/14/notes/internship/meta/"/>
@@ -113,7 +113,7 @@
 <p>meta client(Graph/Store)掉线时，meta Server日志只有client id，但是无法定位是哪个机器上的哪个Graph/Store]]>
     </summary>
     <title>meta</title>
-    <updated>2026-12-14T02:42:44.195Z</updated>
+    <updated>2026-12-18T06:34:10.616Z</updated>
   </entry>
   <entry>
     <author>
@@ -140,7 +140,7 @@
 </]]>
     </summary>
     <title>向量数据库相关</title>
-    <updated>2026-12-14T02:42:44.198Z</updated>
+    <updated>2026-12-18T06:34:10.616Z</updated>
   </entry>
   <entry>
     <author>
@@ -159,7 +159,7 @@
 <p>RAG（Retrieval-Augmented Generation，检索增强生成）是一种让大语言模型(Large Language Model, LLM)，大语言模型在回答问题之前，先从外部知识库中检索相关信息，再基于这些]]>
     </summary>
     <title>RAG</title>
-    <updated>2026-12-14T02:42:43.911Z</updated>
+    <updated>2026-12-18T06:34:10.337Z</updated>
   </entry>
   <entry>
     <author>
@@ -181,7 +181,7 @@
 <li>更新时，可能涉及随机页面写入；如果发生节]]>
     </summary>
     <title>6.5840 Summary</title>
-    <updated>2026-12-14T02:42:43.847Z</updated>
+    <updated>2026-12-18T06:34:10.126Z</updated>
   </entry>
   <entry>
     <author>
@@ -201,7 +201,7 @@
 <figure class="highlight plaintext"><table><tr><td class="gutt]]>
     </summary>
     <title>multi-raft</title>
-    <updated>2026-12-14T02:42:43.855Z</updated>
+    <updated>2026-12-18T06:34:10.127Z</updated>
   </entry>
   <entry>
     <author>
@@ -222,7 +222,7 @@
 <p>Bustub 是 CMU 15-445]]>
     </summary>
     <title>cmu15445 Summary</title>
-    <updated>2026-12-14T02:42:44.001Z</updated>
+    <updated>2026-12-18T06:34:10.546Z</updated>
   </entry>
   <entry>
     <author>
@@ -242,7 +242,7 @@
 <p>在面对一个问题时，如果能用一台计算机解决，就没有必要设计分布式系统。事实上，很多工作都可以用一台计算机来完成。那么，为什么需要分布式系统呢？]]>
     </summary>
     <title>6.5840 笔记：为什么需要分布式系统</title>
-    <updated>2026-12-14T02:42:43.812Z</updated>
+    <updated>2026-12-18T06:34:09.716Z</updated>
   </entry>
   <entry>
     <author>
@@ -266,7 +266,7 @@
 <li>迭代(进一步]]>
     </summary>
     <title>岛屿问题</title>
-    <updated>2026-12-14T02:42:43.867Z</updated>
+    <updated>2026-12-18T06:34:10.128Z</updated>
   </entry>
   <entry>
     <author>
@@ -283,7 +283,7 @@
     <published>2026-10-24T16:49:40.000Z</published>
     <summary>从「朋友的朋友也是朋友」的直观例子引入并查集，讲解 find 与 unite 两个核心操作的实现，覆盖初始化、合并与查询的完整模版，并给出路径压缩这一关键优化的写法与动机，是处理动态集合关系问题的基础数据结构。</summary>
     <title>并查集问题</title>
-    <updated>2026-12-14T02:42:43.871Z</updated>
+    <updated>2026-12-18T06:34:10.128Z</updated>
   </entry>
   <entry>
     <author>
@@ -300,7 +300,7 @@
     <published>2026-10-07T15:02:53.000Z</published>
     <summary>以买卖股票系列问题（121、122、123、188、309、714）为线索，讲解如何用「状态机」对问题进行建模，把持有/未持有等状态及其转移抽象成图，统一解决不同约束（冷冻期、手续费、交易次数）下的股票买卖问题。</summary>
     <title>状态机DP</title>
-    <updated>2026-12-14T02:42:43.887Z</updated>
+    <updated>2026-12-18T06:34:10.336Z</updated>
   </entry>
   <entry>
     <author>
@@ -317,7 +317,7 @@
     <published>2026-10-07T15:02:53.000Z</published>
     <summary>以「最长公共子序列」为例，运用回溯三问分析「选或不选」，推导出线性 DP 的状态定义与转移方程，是理解动态规划从暴力回溯到递推优化的典型范例。</summary>
     <title>线性DP</title>
-    <updated>2026-12-14T02:42:43.895Z</updated>
+    <updated>2026-12-18T06:34:10.336Z</updated>
   </entry>
   <entry>
     <author>
@@ -334,7 +334,7 @@
     <published>2026-10-07T15:02:52.000Z</published>
     <summary>围绕「树的直径」这一经典问题，覆盖二叉树最大深度（104）、边权型直径（543）、点权型最大路径和（124）等题目，讲解如何在树上做后序遍历式动态规划，从子树向上合并信息。</summary>
     <title>树形DP</title>
-    <updated>2026-12-14T02:42:43.881Z</updated>
+    <updated>2026-12-18T06:34:10.336Z</updated>
   </entry>
   <entry>
     <author>
@@ -351,7 +351,7 @@
     <published>2026-08-11T11:18:34.000Z</published>
     <summary>系统梳理回溯算法的完整套路，从「多重循环到回溯」的演进讲起，归纳「回溯三问」（当前操作、当前子问题、下一个子问题），覆盖子集型回溯（LC78、LC131）与组合型回溯等常见题型，帮助建立统一的回溯思维框架。</summary>
     <title>回溯</title>
-    <updated>2026-12-14T02:42:43.867Z</updated>
+    <updated>2026-12-18T06:34:10.128Z</updated>
   </entry>
   <entry>
     <author>
@@ -360,14 +360,14 @@
     <category term="cpp" scheme="https://chaseforward.github.io/categories/cpp/"/>
     <category term="cpp" scheme="https://chaseforward.github.io/tags/cpp/"/>
     <content>
-      <![CDATA[<h1><code>array</code> (cpp14引入)如何申请固定大小的数组并初始化？</h1><p><code>std::array</code> 是<strong>固定大小</strong>的栈上数组（必须在<strong>编译期确定大小</strong>）。</p><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">array&lt;<span class="type">int</span>, 5&gt; arr = &#123;&#125;; <span class="comment">// 空列表执行零初始化</span></span><br><span class="line"><span class="type">int</span> arr[<span class="number">9</span>] = &#123;&#125;; <span class="comment">// 普通数组执行零初始化</span></span><br></pre></td></tr></table></figure><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">vector&lt;<span class="type">int</span>&gt; path;</span><br><span class="line">path.<span class="built_in">reserve</span>(<span class="number">10</span>);</span><br><span class="line"></span><br><span class="line">cout &lt;&lt; path.<span class="built_in">size</span>();     <span class="comment">// 0</span></span><br><span class="line">cout &lt;&lt; path.<span class="built_in">capacity</span>(); <span class="comment">// 至少为 10</span></span><br></pre></td></tr></table></figure><p><code>reserve(n)</code> 的作用是：提前分配至少能够容纳 n 个元素的内存，但不增加 vector 的元素数量，也不初始化元素。</p><h1><code>sort</code> 自定义排序的方法</h1><ol><li><code>lambda</code> 表达式</li></ol><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sort</span>(v.<span class="built_in">begin</span>(), v.<span class="built_in">end</span>(), [](<span class="type">int</span> a, <span class="type">int</span> b) -&gt; <span class="type">bool</span> &#123; </span><br><span class="line"><span class="keyword">return</span> a &lt; b; </span><br><span class="line">&#125;</span><br><span class="line">);</span><br></pre></td></tr></table></figure><ol start="2"><li>自定义函数</li></ol><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">bool</span> <span class="title">cmp</span><span class="params">(<span class="type">int</span> a, <span class="type">int</span> b)</span> </span>&#123; </span><br><span class="line"><span class="keyword">return</span> a &gt; b;</span><br><span class="line">&#125;</span><br><span class="line"><span class="built_in">sort</span>(v.<span class="built_in">begin</span>(), v.<span class="built_in">end</span>(), cmp);</span><br></pre></td></tr></table></figure><ol start="3"><li>仿函数(函数对象)</li></ol><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Cmp</span> &#123; </span><br><span class="line"><span class="function"><span class="type">bool</span> <span class="title">operator</span><span class="params">()</span><span class="params">(<span class="type">int</span> a, <span class="type">int</span> b)</span> </span>&#123; </span><br><span class="line"><span class="keyword">return</span> a &lt; b; </span><br><span class="line">&#125; </span><br><span class="line">&#125;; </span><br><span class="line"><span class="built_in">sort</span>(v.<span class="built_in">begin</span>(), v.<span class="built_in">end</span>(), <span class="built_in">Cmp</span>());</span><br></pre></td></tr></table></figure><h1>lambda 表达式在使用时有哪些注意事项？</h1><p>值捕获时，被捕获的变量是在Lambda表达式被创建时捕获，而非被调用时捕获。</p><p>C++11</p><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">function&lt;<span class="type">void</span>(<span class="type">int</span>, <span class="type">int</span>)&gt; dfs = [&amp;](<span class="type">int</span> x, <span class="type">int</span> depth) &#123;</span><br><span class="line">\\ 函数体</span><br><span class="line">&#125;;</span><br><span class="line"><span class="built_in">dfs</span>(<span class="number">0</span>, <span class="number">0</span>);</span><br></pre></td></tr></table></figure><p><code>function</code>是通用容器，内部是虚函数/间接跳转封装，存在运行时开销。</p><p><code>C++17</code>递归 <code>lambda</code>语法。</p><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">[捕获](<span class="keyword">this</span> <span class="keyword">auto</span>&amp;&amp; 自身引用， 参数...) -&gt; 返回类型 &#123;函数体&#125;</span><br><span class="line"><span class="keyword">auto</span> dfs = [&amp;](<span class="keyword">this</span> <span class="keyword">auto</span>&amp;&amp; dfs, <span class="type">int</span> x, <span class="type">int</span> depth) &#125;</span><br><span class="line"><span class="built_in">dfs</span>(x, depth);</span><br></pre></td></tr></table></figure><p><code>C++17</code>设计不完善，原因是如果不声明返回类型，那么编译器需要读完函数体才能进行类型推导。但是函数体内部又要递归调用<code>dfs</code>。<br>所以使用时如果存在<strong>递归调用</strong>，注意提前声明好返回类型。</p><p><code>C++20</code></p><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> dfs = [&amp;](<span class="keyword">auto</span>&amp;&amp; dfs, <span class="type">int</span> x, <span class="type">int</span> depth) &#123;</span><br><span class="line"><span class="built_in">dfs</span>(dfs, x, depth);</span><br><span class="line">&#125;;</span><br><span class="line"><span class="built_in">dfs</span>(dfs, <span class="number">0</span>, <span class="number">0</span>);</span><br></pre></td></tr></table></figure><h1>cpp语法相关</h1><h2 id="std-function">std::function</h2><p>本质是函数包装器，内部存一个可调用的对象，对外提供统一的接口实现，底层:</p><ul><li>缓冲区(小对象优化，捕获少的，直接放在这里，多的就堆上开辟)</li><li>存3个函数指针(invoke、clone、destroy)</li><li>invoke负责调用对象</li></ul><p>调用路径为<code>std::function::operator()</code> → 调用 invoke 指针 → invoke 再去调用 lambda 的 <code>operator()</code><br>所以存在间接调用开销。</p><h2 id="lambda函数">lambda函数</h2><p>本质是编译器自动生成了一个匿名的类，重载了operator()，被捕获的变量，成为这个类的成员变量</p>]]>
+      <![CDATA[<h1><code>array</code> (cpp14引入)如何申请固定大小的数组并初始化？</h1><p><code>std::array</code> 是<strong>固定大小</strong>的栈上数组（必须在<strong>编译期确定大小</strong>）。</p><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">array&lt;<span class="type">int</span>, 5&gt; arr = &#123;&#125;; <span class="comment">// 空列表执行零初始化</span></span><br><span class="line"><span class="type">int</span> arr[<span class="number">9</span>] = &#123;&#125;; <span class="comment">// 普通数组执行零初始化</span></span><br><span class="line"><span class="comment">// 如果不零初始化的话，默认初始化的值是不确定的，可能是垃圾值</span></span><br></pre></td></tr></table></figure><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">vector&lt;<span class="type">int</span>&gt; path;</span><br><span class="line">path.<span class="built_in">reserve</span>(<span class="number">10</span>);</span><br><span class="line"></span><br><span class="line">cout &lt;&lt; path.<span class="built_in">size</span>();     <span class="comment">// 0</span></span><br><span class="line">cout &lt;&lt; path.<span class="built_in">capacity</span>(); <span class="comment">// 至少为 10</span></span><br></pre></td></tr></table></figure><p><code>reserve(n)</code> 的作用是：提前分配至少能够容纳 n 个元素的内存，但不增加 vector 的元素数量，也不初始化元素。</p><h1><code>sort</code> 自定义排序的方法</h1><ol><li><code>lambda</code> 表达式</li></ol><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sort</span>(v.<span class="built_in">begin</span>(), v.<span class="built_in">end</span>(), [](<span class="type">int</span> a, <span class="type">int</span> b) -&gt; <span class="type">bool</span> &#123; </span><br><span class="line"><span class="keyword">return</span> a &lt; b; </span><br><span class="line">&#125;</span><br><span class="line">);</span><br></pre></td></tr></table></figure><ol start="2"><li>自定义函数</li></ol><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">bool</span> <span class="title">cmp</span><span class="params">(<span class="type">int</span> a, <span class="type">int</span> b)</span> </span>&#123; </span><br><span class="line"><span class="keyword">return</span> a &gt; b;</span><br><span class="line">&#125;</span><br><span class="line"><span class="built_in">sort</span>(v.<span class="built_in">begin</span>(), v.<span class="built_in">end</span>(), cmp);</span><br></pre></td></tr></table></figure><ol start="3"><li>仿函数(函数对象)</li></ol><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Cmp</span> &#123; </span><br><span class="line"><span class="function"><span class="type">bool</span> <span class="title">operator</span><span class="params">()</span><span class="params">(<span class="type">int</span> a, <span class="type">int</span> b)</span> </span>&#123; </span><br><span class="line"><span class="keyword">return</span> a &lt; b; </span><br><span class="line">&#125; </span><br><span class="line">&#125;; </span><br><span class="line"><span class="built_in">sort</span>(v.<span class="built_in">begin</span>(), v.<span class="built_in">end</span>(), <span class="built_in">Cmp</span>());</span><br></pre></td></tr></table></figure><h1>lambda 表达式在使用时有哪些注意事项？</h1><p>值捕获时，被捕获的变量是在Lambda表达式被创建时捕获，而非被调用时捕获。</p><p>C++11</p><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">function&lt;<span class="type">void</span>(<span class="type">int</span>, <span class="type">int</span>)&gt; dfs = [&amp;](<span class="type">int</span> x, <span class="type">int</span> depth) &#123;</span><br><span class="line">\\ 函数体</span><br><span class="line">&#125;;</span><br><span class="line"><span class="built_in">dfs</span>(<span class="number">0</span>, <span class="number">0</span>);</span><br></pre></td></tr></table></figure><p><code>function</code>是通用容器，内部是虚函数/间接跳转封装，存在运行时开销。</p><p><code>C++17</code>递归 <code>lambda</code>语法。</p><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">[捕获](<span class="keyword">this</span> <span class="keyword">auto</span>&amp;&amp; 自身引用， 参数...) -&gt; 返回类型 &#123;函数体&#125;</span><br><span class="line"><span class="keyword">auto</span> dfs = [&amp;](<span class="keyword">this</span> <span class="keyword">auto</span>&amp;&amp; dfs, <span class="type">int</span> x, <span class="type">int</span> depth) &#125;</span><br><span class="line"><span class="built_in">dfs</span>(x, depth);</span><br></pre></td></tr></table></figure><p><code>C++17</code>设计不完善，原因是如果不声明返回类型，那么编译器需要读完函数体才能进行类型推导。但是函数体内部又要递归调用<code>dfs</code>。<br>所以使用时如果存在<strong>递归调用</strong>，注意提前声明好返回类型。</p><p><code>C++20</code></p><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> dfs = [&amp;](<span class="keyword">auto</span>&amp;&amp; dfs, <span class="type">int</span> x, <span class="type">int</span> depth) &#123;</span><br><span class="line"><span class="built_in">dfs</span>(dfs, x, depth);</span><br><span class="line">&#125;;</span><br><span class="line"><span class="built_in">dfs</span>(dfs, <span class="number">0</span>, <span class="number">0</span>);</span><br></pre></td></tr></table></figure><h1>cpp语法相关</h1><h2 id="std-function">std::function</h2><p>本质是函数包装器，内部存一个可调用的对象，对外提供统一的接口实现，底层:</p><ul><li>缓冲区(小对象优化，捕获少的，直接放在这里，多的就堆上开辟)</li><li>存3个函数指针(invoke、clone、destroy)</li><li>invoke负责调用对象</li></ul><p>调用路径为<code>std::function::operator()</code> → 调用 invoke 指针 → invoke 再去调用 lambda 的 <code>operator()</code><br>所以存在间接调用开销。</p><h2 id="lambda函数">lambda函数</h2><p>本质是编译器自动生成了一个匿名的类，重载了operator()，被捕获的变量，成为这个类的成员变量</p>]]>
     </content>
     <id>https://chaseforward.github.io/2026/08/10/notes/cpp/20260531_cpp%E8%AF%AD%E6%B3%95%E7%9B%B8%E5%85%B3/</id>
     <link href="https://chaseforward.github.io/2026/08/10/notes/cpp/20260531_cpp%E8%AF%AD%E6%B3%95%E7%9B%B8%E5%85%B3/"/>
     <published>2026-08-10T10:29:11.000Z</published>
     <summary>C++ 语法细节笔记，覆盖 std::array 固定数组的初始化、sort 自定义排序的 lambda 写法等实用技巧，帮助厘清日常编码中容易混淆的语法点。</summary>
     <title>C++ 语法笔记：std::array、sort 自定义排序与 lambda</title>
-    <updated>2026-12-14T02:42:44.002Z</updated>
+    <updated>2026-12-18T06:34:10.547Z</updated>
   </entry>
   <entry>
     <author>
@@ -383,7 +383,7 @@
     <published>2026-07-22T00:00:00.000Z</published>
     <summary>实现数据库系统的缓冲池管理器，涉及 LRU-K 页面淘汰策略、页表管理、Pin/Unpin 计数与读写锁等核心机制，是理解数据库内存管理的关键一练。</summary>
     <title>CMU15-445 Project 1 Buffer Pool Manager</title>
-    <updated>2026-12-14T02:42:43.919Z</updated>
+    <updated>2026-12-18T06:34:10.337Z</updated>
   </entry>
   <entry>
     <author>
@@ -399,6 +399,6 @@
     <published>2026-07-20T00:00:00.000Z</published>
     <summary>讲解 C++ 四种强制类型转换——static_cast、dynamic_cast、const_cast、reinterpret_cast，对比各自适用的场景与安全级别，说明相比 C 风格转换的优势，帮助写出意图更清晰、更易被编译器检查的代码。</summary>
     <title>关于强制类型转换</title>
-    <updated>2026-12-14T02:42:44.076Z</updated>
+    <updated>2026-12-18T06:34:10.547Z</updated>
   </entry>
 </feed>

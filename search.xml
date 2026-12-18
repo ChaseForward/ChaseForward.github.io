@@ -2235,7 +2235,7 @@ T1 提交前 VerifyTxn：old_match(true) vs new_match(false) → 冲突！回滚
     <url>//2026/08/10/notes/cpp/20260531_cpp%E8%AF%AD%E6%B3%95%E7%9B%B8%E5%85%B3/</url>
     <content><![CDATA[<h1><code>array</code> (cpp14引入)如何申请固定大小的数组并初始化？</h1>
 <p><code>std::array</code> 是<strong>固定大小</strong>的栈上数组（必须在<strong>编译期确定大小</strong>）。</p>
-<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line">array&lt;<span class="type">int</span>, 5&gt; arr = &#123;&#125;; <span class="comment">// 空列表执行零初始化</span></span><br><span class="line"><span class="type">int</span> arr[<span class="number">9</span>] = &#123;&#125;; <span class="comment">// 普通数组执行零初始化</span></span><br></pre></td></tr></table></figure>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line">array&lt;<span class="type">int</span>, 5&gt; arr = &#123;&#125;; <span class="comment">// 空列表执行零初始化</span></span><br><span class="line"><span class="type">int</span> arr[<span class="number">9</span>] = &#123;&#125;; <span class="comment">// 普通数组执行零初始化</span></span><br><span class="line"><span class="comment">// 如果不零初始化的话，默认初始化的值是不确定的，可能是垃圾值</span></span><br></pre></td></tr></table></figure>
 <figure class="highlight c++"><table><tr><td class="code"><pre><span class="line">vector&lt;<span class="type">int</span>&gt; path;</span><br><span class="line">path.<span class="built_in">reserve</span>(<span class="number">10</span>);</span><br><span class="line"></span><br><span class="line">cout &lt;&lt; path.<span class="built_in">size</span>();     <span class="comment">// 0</span></span><br><span class="line">cout &lt;&lt; path.<span class="built_in">capacity</span>(); <span class="comment">// 至少为 10</span></span><br></pre></td></tr></table></figure>
 <p><code>reserve(n)</code> 的作用是：提前分配至少能够容纳 n 个元素的内存，但不增加 vector 的元素数量，也不初始化元素。</p>
 <h1><code>sort</code> 自定义排序的方法</h1>
@@ -3456,6 +3456,14 @@ $$<br>
 <p><img src="attachments/Pasted%20image%2020260901181400.png" alt=""><br>
 Store连接-&gt;断开-&gt;连接，可以看到meta Server日志能够正常显示client所扮演的角色以及服务器的IP地址。<br>
 <img src="attachments/Pasted%20image%2020260901181439.png" alt=""></p>
+<h1>讲一下<code>meta</code>是如何通过<code>etcd</code>成为<code>leader</code>的吧</h1>
+<p><code>meta</code>启动后，先要通过<code>grpc</code>和<code>etcd</code>建立连接，申请<strong>租约</strong>(一个<code>id</code>，以后写入的<code>key value</code>都挂到这个租约上。<br>
+然后每个<code>meta</code>都监听<code>leader</code>这个键被删除这个事件。<br>
+租约的作用是保活，<code>meta</code>需要在租约到期之前向<code>etcd</code>发请求，重置租约过期的时间。<br>
+然后<code>meta</code>向<code>etcd</code>注册自己，写<code>key(租约的id号) value(ip地址：端口号)</code>，表明自己是谁。<br>
+做完这之后，<code>meta</code>向<code>etcd</code>发起一个事务请求：<br>
+先检查<code>etcd</code>有没有一个叫做<code>leader</code>的键，如果没有，我就写入。这一步是抢锁。<br>
+抢锁成功后<code>meta</code>正式对外提供服务。</p>
 ]]></content>
       <categories>
         <category>notes</category>
